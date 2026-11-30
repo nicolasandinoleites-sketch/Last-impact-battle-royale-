@@ -41,6 +41,32 @@ jobs:
           androidKeystorePass: ${{ secrets.ANDROID_KEYSTORE_PASS }}
           androidKeyaliasName: ${{ secrets.ANDROID_KEYALIAS_NAME }}
           androidKeyaliasPass: ${{ secrets.ANDROID_KEYALIAS_PASS }}
+      - name: Verify compatibility with R0805 before uploading
+        env:
+          R0805_CERT_SHA256: f6d5f18fe48d1ee1992db7cffbd4ec5d978ef03754b8cfa586b73910497e21b4
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -d '' -t apks < <(find build -type f -name '*.apk' -print0)
+          if (( ${#apks[@]} != 1 )); then echo 'Expected exactly one APK' >&2; exit 1; fi
+          apk="${apks[0]}"
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          if [[ ! -x "$tools/apksigner" || ! -x "$tools/aapt" ]]; then
+            sdkmanager 'build-tools;35.0.0'
+          fi
+          certs=$("$tools/apksigner" verify --print-certs "$apk")
+          digest=$(awk '/^Signer #[0-9]+ certificate SHA-256 digest: / { print tolower($NF) }' <<< "$certs")
+          if [[ "$digest" != "$R0805_CERT_SHA256" ]]; then echo 'APK signing certificate differs from R0805' >&2; exit 1; fi
+          badging=$("$tools/aapt" dump badging "$apk")
+          package_line=$(grep '^package: ' <<< "$badging")
+          package=$(sed -n "s/.*name='\([^']*\)'.*/\1/p" <<< "$package_line")
+          version_code=$(sed -n "s/.*versionCode='\([0-9][0-9]*\)'.*/\1/p" <<< "$package_line")
+          if [[ "$package" != 'com.lastimpact.game' || ! "$version_code" =~ ^[0-9]+$ ]] || (( version_code <= 61 )); then
+            echo 'APK package or version code is incompatible with R0805' >&2
+            exit 1
+          fi
+          grep -q "^native-code: .*'arm64-v8a'" <<< "$badging"
+          echo "R0805 update checks passed for version code $version_code (ARM64)."
       - name: Retain APK
         uses: actions/upload-artifact@v4
         with:
