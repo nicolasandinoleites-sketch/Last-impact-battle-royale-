@@ -1,6 +1,8 @@
 name: Last Impact Unity Android
 on:
   workflow_dispatch:
+  push:
+    branches: [unity-android-ci]
 permissions:
   contents: read
 jobs:
