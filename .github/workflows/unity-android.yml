@@ -31,7 +31,7 @@ jobs:
           projectPath: LastImpact_Unity
           unityVersion: 6000.0.63f1
           targetPlatform: Android
-          buildMethod: LastImpact.UnityPilot.PilotSetup.BuildAndroidUpdate
+          buildMethod: LastImpact.UnityPilot.AndroidUpdateBuild.Run
           buildsPath: build
           androidExportType: androidPackage
           androidKeystoreName: last-impact.keystore
