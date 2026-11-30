@@ -1,5 +1,21 @@
 name: Last Impact Unity Android
 on:
+  workflow_call:
+    secrets:
+      UNITY_LICENSE:
+        required: false
+      UNITY_EMAIL:
+        required: false
+      UNITY_PASSWORD:
+        required: false
+      ANDROID_KEYSTORE_BASE64:
+        required: false
+      ANDROID_KEYSTORE_PASS:
+        required: false
+      ANDROID_KEYALIAS_NAME:
+        required: false
+      ANDROID_KEYALIAS_PASS:
+        required: false
   workflow_dispatch:
   push:
     branches: [unity-android-ci]
@@ -11,6 +27,8 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: unity-android-ci
       - name: Validate Unity project and signing configuration
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
