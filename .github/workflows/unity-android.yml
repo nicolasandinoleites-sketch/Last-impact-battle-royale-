@@ -1,0 +1,47 @@
+name: Last Impact Unity Android
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate Unity project and signing configuration
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+          ANDROID_KEYALIAS_NAME: ${{ secrets.ANDROID_KEYALIAS_NAME }}
+          ANDROID_KEYALIAS_PASS: ${{ secrets.ANDROID_KEYALIAS_PASS }}
+        run: |
+          test -f LastImpact_Unity/ProjectSettings/ProjectVersion.txt || { echo "::error::Unity project is missing from this branch."; exit 1; }
+          for key in UNITY_LICENSE ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASS ANDROID_KEYALIAS_NAME ANDROID_KEYALIAS_PASS; do
+            if [[ -z "${!key}" ]]; then echo "::error::Missing GitHub secret: $key"; exit 1; fi
+          done
+      - name: Compile signed Unity APK
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          projectPath: LastImpact_Unity
+          unityVersion: 6000.0.63f1
+          targetPlatform: Android
+          buildMethod: LastImpact.UnityPilot.PilotSetup.BuildAndroidUpdate
+          buildsPath: build
+          androidExportType: androidPackage
+          androidKeystoreName: last-impact.keystore
+          androidKeystoreBase64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          androidKeystorePass: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+          androidKeyaliasName: ${{ secrets.ANDROID_KEYALIAS_NAME }}
+          androidKeyaliasPass: ${{ secrets.ANDROID_KEYALIAS_PASS }}
+      - name: Retain APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: LastImpact-Unity-Android
+          path: build/**/*.apk
+          if-no-files-found: error
