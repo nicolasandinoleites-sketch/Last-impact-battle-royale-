@@ -27,6 +27,7 @@ func run() -> void:
  var path: PackedVector3Array = game.frontier.route(Vector3(-118,0,-118),Vector3(118,0,118))
  assert(path.size()>64 and path[path.size()-1].distance_to(Vector3(118,0,118))<3.0)
  verify_tactical_grid(game)
+ verify_sector_batches(game)
  for seed in range(7300,7428):
   game.round_seed=seed
   var sites: Array[Vector3] = game.map_pickup_sites()
@@ -239,3 +240,21 @@ func verify_building_interiors(game) -> void:
   assert(path.size()>2 and path.size()<10,district)
   for point in path:
    assert(absf(point.x-center.x)<2.0,district)
+
+func verify_sector_batches(game) -> void:
+ var sectors := {}
+ var groups := 0
+ for child in game.frontier.get_children():
+  if child is MultiMeshInstance3D and child.has_meta("frontier_sector"):
+   var sector := str(child.get_meta("frontier_sector"))
+   assert(sector in ["A1","A2","A3","A4","B1","B2","B3","B4",
+    "C1","C2","C3","C4","D1","D2","D3","D4"],"invalid batch sector "+sector)
+   assert(child.multimesh!=null and child.multimesh.instance_count>0,child.name)
+   var bounds: AABB = child.multimesh.get_aabb()
+   assert(bounds.size.x<=70.0 and bounds.size.z<=70.0,
+    "batch spans beyond a tactical sector: "+child.name+" "+str(bounds.size))
+   sectors[sector] = true
+   groups += 1
+ assert(sectors.size()==16,"expanded visual batches must cover all 16 tactical sectors: "+str(sectors.keys()))
+ assert(groups==game.frontier.batch_draw_groups and groups>0)
+ print("FRONTIER SECTOR BATCHES PASS | ",groups," MultiMesh groups bounded to 16 tactical sectors")
