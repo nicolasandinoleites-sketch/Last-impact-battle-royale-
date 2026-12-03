@@ -49,7 +49,7 @@ func run() -> void:
  a.decision_left=0
  a.decide_tactical(0.4)
  assert(a.ai_state in ["RETREAT","COVER"],a.ai_state)
- a.global_position=Vector3(-85,0,-20)
+ a.global_position=game.zone.global_position + Vector3(game.zone.radius + 10.0,0,0)
  a.decision_left=0
  a.decide_tactical(0.4)
  assert(a.ai_state=="ZONE")
