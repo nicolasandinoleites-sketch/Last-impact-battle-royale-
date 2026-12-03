@@ -397,6 +397,20 @@ func draw_minimap(u: float) -> void:
 		var grid_color := Color(0.65,0.76,0.82,0.45)
 		draw_line(area.position+Vector2(d,0),area.position+Vector2(d,area.size.y),grid_color,1.0)
 		draw_line(area.position+Vector2(0,d),area.position+Vector2(area.size.x,d),grid_color,1.0)
+	# Tactical sector IDs make the 4×4 grid readable at a glance.
+	if game.frontier.expanded:
+		var cell_size := area.size.x/float(FrontierLayout.GRID_SIZE)
+		var sector_font := clampi(roundi(8.0*u),7,11)
+		for row in range(FrontierLayout.GRID_SIZE):
+			for column in range(FrontierLayout.GRID_SIZE):
+				var sample := Vector3(
+					-FrontierLayout.HALF_EXTENT+(float(column)+0.5)*FrontierLayout.TILE_SIZE,
+					0.0,
+					-FrontierLayout.HALF_EXTENT+(float(row)+0.5)*FrontierLayout.TILE_SIZE)
+				var tag := FrontierLayout.sector_label(sample)
+				var label_pos := area.position+Vector2(column*cell_size+2.5*u,row*cell_size+9.0*u)
+				label_at(label_pos+Vector2(0.8*u,0.8*u),tag,sector_font,Color(0.02,0.05,0.07,0.88))
+				label_at(label_pos,tag,sector_font,Color(0.94,0.98,1.0,0.82))
 	if game.survival_mode:
 		for bounds in game.frontier.buildings:
 			draw_rect(Rect2(middle+bounds.position*k,bounds.size*k),Color("8aa5ad"),false,1.0)
