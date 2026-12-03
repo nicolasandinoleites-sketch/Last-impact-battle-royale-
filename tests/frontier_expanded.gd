@@ -6,18 +6,18 @@ func run() -> void:
  var game = load("res://battle_royale.tscn").instantiate()
  root.add_child(game)
  await physics_frame
- assert(game.frontier.expanded and game.frontier.half_extent==88.0)
- assert(game.frontier.grid.region.size==Vector2i(88,88))
+ assert(game.frontier.expanded and game.frontier.half_extent==128.0)
+ assert(game.frontier.grid.region.size==Vector2i(128,128))
  assert(game.frontier.buildings.size()==12 and game.pickups.size()==31)
  verify_building_interiors(game)
  verify_landmarks(game)
  verify_terrain_crossings(game)
  verify_corner_yards(game)
  verify_annexes(game)
- assert(game.zone.radius==81.0 and game.zone.seconds_remaining()==32)
- assert(game.deployment.flight.edge==82.0 and game.deployment.flight.plane_position.x == -72.0)
- var path: PackedVector3Array = game.frontier.route(Vector3(-78,0,-74),Vector3(78,0,74))
- assert(path.size()>64 and path[path.size()-1].distance_to(Vector3(78,0,74))<3.0)
+ assert(game.zone.radius==121.0 and game.zone.seconds_remaining()==32)
+ assert(game.deployment.flight.edge==122.0 and game.deployment.flight.plane_position.x == -112.0)
+ var path: PackedVector3Array = game.frontier.route(Vector3(-118,0,-118),Vector3(118,0,118))
+ assert(path.size()>64 and path[path.size()-1].distance_to(Vector3(118,0,118))<3.0)
  verify_tactical_grid(game)
  for seed in range(7300,7428):
   game.round_seed=seed
@@ -35,12 +35,12 @@ func run() -> void:
   assert(outer_sectors.size()==12)
   for i in range(4):
    var reward_pos: Vector3 = sites[20+i*3]
-   assert(absf(reward_pos.x)==52.0 and absf(reward_pos.z)==54.0)
+   assert(absf(reward_pos.x)==100.0 and absf(reward_pos.z)==100.0)
    assert(game.pickups[20+i*3].kind==["MED","CASH","AMMO","SHIELD"][i])
  game.zone.advance(137.0)
  assert(is_equal_approx(game.zone.radius,43.5))
  game.reset_round()
- assert(game.zone.radius==81.0 and game.pickups.size()==31)
+ assert(game.zone.radius==121.0 and game.pickups.size()==31)
  game.deployment.finish()
  game.queue_free()
  await process_frame
@@ -50,7 +50,7 @@ func run() -> void:
  root.add_child(legacy)
  await physics_frame
  assert(not legacy.frontier.expanded and legacy.frontier.half_extent==64.0 and legacy.zone.radius==54.0 and legacy.pickups.size()==9)
- print("R0793 EXPANDED PASS | 176 m square, 4x4 sectors, 128 loot seeds, storm and reset")
+ print("R0793 EXPANDED PASS | 256 m square, 4x4 sectors, 128 loot seeds, storm and reset")
  legacy.queue_free()
  await process_frame
  await process_frame
@@ -82,7 +82,7 @@ func verify_corner_yards(game) -> void:
   traversal.transform = Transform3D(Basis.IDENTITY,start+Vector3.UP)
   traversal.motion = end-start
   assert(is_equal_approx(space.cast_motion(traversal)[0],1.0),str(yard.name))
-  var avenue := Vector3(signf(c.x)*44.0,0,c.z)
+  var avenue := Vector3(signf(c.x)*64.0,0,c.z)
   for gate in [start,end]:
    var approach: PackedVector3Array = game.frontier.route(avenue,gate)
    assert(not approach.is_empty() and approach[-1].distance_to(gate)<2.0,str(yard.name))
@@ -132,7 +132,7 @@ func verify_tactical_grid(game) -> void:
  var labels := {}
  for row in range(4):
   for column in range(4):
-   var point := Vector3(-66+44*column,0,-66+44*row)
+   var point := Vector3(-96+64*column,0,-96+64*row)
    labels[Layout.sector_label(point)] = true
    var route: PackedVector3Array = game.frontier.route(point,Vector3.ZERO)
    assert(not route.is_empty() and route[-1].length()<2.0)
@@ -180,7 +180,7 @@ func verify_landmarks(game) -> void:
   assert(not hit.is_empty() and landmark.is_ancestor_of(hit.collider),str(landmark.name))
   assert(absf(hit.position.y-roof.y)<0.32,str(landmark.name))
   var direction := signf(landmark.position.z)
-  var street := Vector3(landmark.position.x,0,44.0*direction)
+  var street := Vector3(landmark.position.x,0,64.0*direction)
   var path: PackedVector3Array = game.frontier.route(street,landmark.position)
   assert(path.size()>=8 and path[path.size()-1].distance_to(landmark.position)<1.5,str(landmark.name))
   for point in path:
