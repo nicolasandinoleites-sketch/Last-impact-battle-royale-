@@ -378,9 +378,14 @@ func static_block(pos: Vector3, dimensions: Vector3, material: Material, collide
 		shape.size = dimensions
 		collision.shape = shape
 		body.add_child(collision)
-	var key := "%s|%s|%s" % [batch_region,str(dimensions),str(material.get_instance_id())]
+	# Keep expanded-map MultiMesh bounds inside one 64 m tactical sector.
+	# This allows Godot to cull distant sector batches instead of keeping one
+	# district-wide AABB visible from every camera position.
+	var sector := Layout.sector_label(pos) if expanded else "LEGACY"
+	var scope := batch_region+"_"+sector
+	var key := "%s|%s|%s" % [scope,str(dimensions),str(material.get_instance_id())]
 	if not block_batches.has(key):
-		block_batches[key] = {"size":dimensions,"material":material,"positions":[]}
+		block_batches[key] = {"size":dimensions,"material":material,"positions":[],"scope":scope,"sector":sector}
 	block_batches[key]["positions"].append(pos)
 	batched_blocks += 1
 
@@ -404,7 +409,9 @@ func flush_block_batches() -> void:
 			for i in range(positions.size()):
 				instances.set_instance_transform(i,Transform3D(Basis.IDENTITY,positions[i]))
 			var group := MultiMeshInstance3D.new()
+			group.name = "FrontierBatch_"+str(data["scope"])
 			group.multimesh = instances
+			group.set_meta("frontier_sector",str(data["sector"]))
 			add_child(group)
 		batch_draw_groups += 1
 	block_batches.clear()
