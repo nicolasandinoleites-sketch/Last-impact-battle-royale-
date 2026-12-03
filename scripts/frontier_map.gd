@@ -73,7 +73,7 @@ func build(owner_game) -> void:
 			loot_sites[index+3] = building_centers[index]
 		for x in [-1.0,1.0]:
 			for z in [-1.0,1.0]:
-				building_centers.append_array([Vector3(x*65,0,z*26),Vector3(x*27,0,z*65)])
+				building_centers.append_array([Vector3(x*100,0,z*26),Vector3(x*26,0,z*100)])
 	batch_enabled = OS.get_environment("LASTIMPACT_LEGACY_BLOCKS")!="1"
 	var floor_mat: StandardMaterial3D = game.mat("67767a")
 	floor_mat.albedo_texture = Art.floor_texture()
@@ -102,7 +102,7 @@ func build(owner_game) -> void:
 		sectors[3].rect = Rect2(0,0,span,span)
 		for x in [-1.0,1.0]:
 			for z in [-1.0,1.0]:
-				outer_sites.append_array([Vector3(x*58,0,z*17),Vector3(x*52,0,z*54),Vector3(x*15,0,z*56)])
+				outer_sites.append_array([Vector3(x*112,0,z*28),Vector3(x*100,0,z*100),Vector3(x*28,0,z*112)])
 	for sector in sectors:
 		var area: Rect2 = sector["rect"]
 		var center := area.get_center()
@@ -207,7 +207,7 @@ func build_corner_yards(road: Material) -> void:
 	var container := Node3D.new()
 	container.name = "FrontierCornerYards"
 	add_child(container)
-	var centers := [Vector3(-54,0,-54),Vector3(54,0,-54),Vector3(-54,0,54),Vector3(54,0,54)]
+	var centers := [Vector3(-104,0,-104),Vector3(104,0,-104),Vector3(-104,0,104),Vector3(104,0,104)]
 	var stripe := game.mat("aeb9b9") as StandardMaterial3D
 	for index in range(centers.size()):
 		var center: Vector3 = centers[index]
