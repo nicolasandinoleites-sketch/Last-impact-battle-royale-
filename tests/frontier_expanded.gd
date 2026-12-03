@@ -31,10 +31,15 @@ func run() -> void:
   game.round_seed=seed
   var sites: Array[Vector3] = game.map_pickup_sites()
   assert(sites.size()==31 and sites==game.map_pickup_sites())
-  for p in sites:
-   assert(p.is_finite() and sites.count(p)==1 and not game.frontier.grid.is_point_solid(game.frontier.cell_at(p)))
-   assert(is_equal_approx(p.y,game.frontier.terrain_height_at(p)))
-   assert(not game.zone.outside(p))
+  for site_index in range(sites.size()):
+   var p: Vector3 = sites[site_index]
+   assert(p.is_finite(), "non-finite loot seed=%d index=%d point=%s" % [seed,site_index,str(p)])
+   assert(sites.count(p)==1, "duplicate loot seed=%d index=%d point=%s" % [seed,site_index,str(p)])
+   assert(not game.frontier.grid.is_point_solid(game.frontier.cell_at(p)),
+    "blocked loot seed=%d index=%d point=%s cell=%s" % [seed,site_index,str(p),str(game.frontier.cell_at(p))])
+   assert(is_equal_approx(p.y,game.frontier.terrain_height_at(p)),
+    "height mismatch seed=%d index=%d point=%s" % [seed,site_index,str(p)])
+   assert(not game.zone.outside(p), "outside zone seed=%d index=%d point=%s" % [seed,site_index,str(p)])
   var outer_sectors := {}
   for i in range(19,31):
    var cell := Layout.grid_sector(sites[i])
@@ -150,7 +155,8 @@ func verify_tactical_grid(game) -> void:
   active_sectors[Layout.sector_label(point)] = true
  assert(active_sectors.size()==12)
  for vehicle: CharacterBody3D in game.vehicles.vehicles:
-  assert(is_equal_approx(absf(vehicle.position.x),44.0))
+  assert(is_equal_approx(absf(vehicle.position.x),Layout.AVENUE),
+   "vehicle must remain on its avenue: "+str(vehicle.position))
 
 func verify_terrain_crossings(game) -> void:
  var space: PhysicsDirectSpaceState3D = game.get_world_3d().direct_space_state
