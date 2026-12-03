@@ -26,3 +26,15 @@ El código fuente de la rama `recovery/frontier-central-qa` usa ahora 256 × 256
 - SHA-256: `9836e5003839724002ae301284dddb572449883720bfc6b5a1e5dc5d436d67f6`.
 - Paquete: `com.lastimpact.frontier4x4.qa`; versionCode 82; target SDK 35; ABIs `arm64-v8a` y `armeabi-v7a`.
 - La APK es una compilación debug de QA. Instalación, estabilidad y rendimiento físico en HONOR X5 Plus siguen pendientes; CI y presencia de ambas ABIs no sustituyen la prueba en el teléfono.
+
+## Actualización 2026-12-03 — lotes visuales por chunks
+
+- Los lotes estáticos expandidos se agrupan por chunks de render de 128 × 128 m (2 × 2 celdas tácticas). Se eligió este tamaño para evitar la duplicación de draw groups que producía un agrupamiento de 64 m por celda.
+- El perímetro expandido se segmentó en tramos de 64 m; conserva sus colisiones y continuidad.
+- La fixture comprueba los cuatro chunks, los límites de AABB (máximo 132 m con margen de geometría) y la presencia de metadatos de chunk en instancias únicas y MultiMesh.
+- Regresión CI: [run 47163696261](https://github.com/nicolasandinoleites-sketch/Last-impact-battle-royale-/actions/runs/47163696261), **success**. Registro de escena: 265 bloques estáticos agrupados en 84 lotes visuales; la prueba de límites por chunk pasó. Esto valida estructura y límites de culling, no una mejora de FPS medida.
+- Exportación Android: [run 47163696236](https://github.com/nicolasandinoleites-sketch/Last-impact-battle-royale-/actions/runs/47163696236), **success**.
+- APK QA: artefacto `15755895668`, `LastImpact_Frontier_QA.apk`, 72,589,591 bytes.
+- SHA-256: `c0f2a239d0f3b5b2d2df82ba0dc471c25dc299928ea628e56d5e1a5e6991d85e`.
+- Paquete `com.lastimpact.frontier4x4.qa`, versionCode 82, target SDK 35, ABIs ARM64 y ARMv7.
+- La ganancia real de rendimiento y el coste de draw calls deben medirse en HONOR X5 Plus; todavía no hay benchmark físico ni aprobación de dispositivo.
