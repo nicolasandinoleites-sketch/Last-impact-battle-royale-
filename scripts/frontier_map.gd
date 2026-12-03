@@ -449,7 +449,30 @@ func route(start_pos: Vector3, end_pos: Vector3) -> PackedVector3Array:
 	var goal := nearest_open(cell_at(end_pos))
 	if grid.is_point_solid(start) or grid.is_point_solid(goal):
 		return result
-	for id in grid.get_id_path(start,goal):
+	var route_ids: Array[Vector2i] = []
+	# If a route ends inside a staged annex, honor that annex's designated side door.
+	# A direct A* route can otherwise prefer the building's north/south entrances.
+	for entry: Dictionary in secondary_entrances:
+		var inner := Vector3(entry.center.x,0,entry.gate.z)
+		if end_pos.distance_to(inner)>1.5:
+			continue
+		var outside_point: Vector3 = entry.gate+Vector3(entry.side*1.4,0,0)
+		var outside := cell_at(outside_point)
+		var gate := cell_at(entry.gate)
+		if grid.is_point_solid(outside) or grid.is_point_solid(gate):
+			break
+		var approach_ids := grid.get_id_path(start,outside)
+		var interior_ids := grid.get_id_path(gate,goal)
+		if not approach_ids.is_empty() and not interior_ids.is_empty():
+			route_ids.append_array(approach_ids)
+			if route_ids.back()!=gate:
+				route_ids.append(gate)
+			for index in range(1,interior_ids.size()):
+				route_ids.append(interior_ids[index])
+		break
+	if route_ids.is_empty():
+		route_ids = grid.get_id_path(start,goal)
+	for id in route_ids:
 		var point := cell_center(id)
 		point.y = terrain_height_at(point)
 		result.append(point)
