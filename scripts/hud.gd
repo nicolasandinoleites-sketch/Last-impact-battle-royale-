@@ -398,7 +398,7 @@ func draw_minimap(u: float) -> void:
 		draw_line(area.position+Vector2(d,0),area.position+Vector2(d,area.size.y),grid_color,1.0)
 		draw_line(area.position+Vector2(0,d),area.position+Vector2(area.size.x,d),grid_color,1.0)
 	# Tactical sector IDs make the 4×4 grid readable at a glance.
-	if game.frontier.expanded:
+	if game.survival_mode and game.frontier.expanded:
 		var cell_size := area.size.x/float(FrontierLayout.GRID_SIZE)
 		var sector_font := clampi(roundi(8.0*u),7,11)
 		for row in range(FrontierLayout.GRID_SIZE):
