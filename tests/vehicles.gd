@@ -55,6 +55,35 @@ func run() -> void:
  game.reset_round()
  assert(fleet.mounted==null and bike.hp==100 and rover.hp==180 and bike.global_position.distance_to(bike.spawn_point)<0.01)
  assert(game.deployment_active())
+
+ # Exercise the optional imported-GLB visual path without requiring a source asset.
+ # The packed scene stands in for a valid imported GLB scene root.
+ var imported_root := Node3D.new()
+ imported_root.name = "GLBFixtureRoot"
+ var imported_mesh := MeshInstance3D.new()
+ imported_mesh.mesh = BoxMesh.new()
+ imported_root.add_child(imported_mesh)
+ var packed_visual := PackedScene.new()
+ assert(packed_visual.pack(imported_root) == OK)
+ imported_root.free()
+ var vehicle_script = load("res://scripts/frontier_vehicle.gd")
+ var glb_vehicle = vehicle_script.new()
+ glb_vehicle.model_id = "VELOCITY"
+ glb_vehicle.velocity_glb = packed_visual
+ glb_vehicle.position = Vector3(0,0,0)
+ root.add_child(glb_vehicle)
+ await physics_frame
+ assert(glb_vehicle.get_node_or_null("Visual/ImportedGLBVisual") != null)
+ assert(not glb_vehicle.get_node("Visual/ProceduralFallback").visible)
+ glb_vehicle.take_hit(999)
+ assert(not glb_vehicle.get_node("Visual").visible)
+ glb_vehicle.reset_vehicle()
+ assert(glb_vehicle.get_node("Visual").visible)
+ assert(glb_vehicle.get_node("Visual/ImportedGLBVisual").visible)
+ assert(not glb_vehicle.get_node("Visual/ProceduralFallback").visible)
+ glb_vehicle.queue_free()
+ await process_frame
+
  print("R0794 VEHICLES PASS | mounts, acceleration, wall collision, brake, exit, destruction, reset")
  game.deployment.finish()
  game.queue_free()
