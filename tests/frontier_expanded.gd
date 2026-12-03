@@ -48,7 +48,8 @@ func run() -> void:
   assert(outer_sectors.size()==12)
   for i in range(4):
    var reward_pos: Vector3 = sites[20+i*3]
-   assert(absf(reward_pos.x)==100.0 and absf(reward_pos.z)==100.0)
+   assert(absf(reward_pos.x)==104.0 and absf(reward_pos.z)==104.0,
+    "corner reward must be centered in through-lane: "+str(reward_pos))
    assert(game.pickups[20+i*3].kind==["MED","CASH","AMMO","SHIELD"][i])
  game.zone.advance(137.0)
  assert(is_equal_approx(game.zone.radius,43.5))
@@ -135,6 +136,12 @@ func verify_annexes(game) -> void:
   var through_direct := false
   for point in path:
    if absf(point.x-gate.x)<1.1 and absf(point.z-gate.z)<0.61: through_direct = true
+  if not through_direct:
+   var gate_cell: Vector2i = game.frontier.cell_at(gate)
+   var outside_cell: Vector2i = game.frontier.cell_at(outer)
+   print("ANNEX ROUTE DEBUG | ",entry.name," gate=",gate," gate_cell=",gate_cell,
+    " solid=",game.frontier.grid.is_point_solid(gate_cell)," outside_cell=",outside_cell,
+    " outside_solid=",game.frontier.grid.is_point_solid(outside_cell)," path=",path)
   assert(through_direct,entry.name)
   var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(road+Vector3.UP*1.75,road+Vector3.DOWN,1))
   assert(not hit.is_empty() and absf(hit.position.y)<0.02,entry.name)
