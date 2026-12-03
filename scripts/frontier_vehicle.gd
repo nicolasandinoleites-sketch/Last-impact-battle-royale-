@@ -10,6 +10,14 @@ var max_speed := 17.0
 var acceleration := 11.0
 var turn_rate := 1.9
 var visual: Node3D
+var prototype_visual: Node3D
+var imported_visual: Node3D
+@export var velocity_glb: PackedScene
+@export var bastion_glb: PackedScene
+@export var velocity_glb_scale := Vector3.ONE
+@export var bastion_glb_scale := Vector3.ONE
+@export var velocity_glb_rotation_degrees := Vector3.ZERO
+@export var bastion_glb_rotation_degrees := Vector3.ZERO
 var thrusters: Array[MeshInstance3D] = []
 var wheels: Array[MeshInstance3D] = []
 var engine_trails: Array[MeshInstance3D] = []
@@ -29,7 +37,7 @@ func part(shape: Mesh, offset: Vector3, mat: Material) -> MeshInstance3D:
  mesh.material_override = mat
  mesh.position = offset
  mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
- visual.add_child(mesh)
+ prototype_visual.add_child(mesh)
  return mesh
 
 func box(size: Vector3, offset: Vector3, mat: Material) -> MeshInstance3D:
@@ -54,6 +62,9 @@ func _ready() -> void:
  add_child(collider)
  visual = Node3D.new()
  add_child(visual)
+ prototype_visual = Node3D.new()
+ prototype_visual.name = "ProceduralFallback"
+ visual.add_child(prototype_visual)
  var shell := material(Color("3e5664") if bike else Color("46535d"))
  var dark := material(Color("17232b"))
  var glow := material(Color("54ddff") if bike else Color("e6a64b"),true)
@@ -95,6 +106,20 @@ func _ready() -> void:
   var trail:=box(Vector3(.10,.10,.8),Vector3(side*(.40 if bike else .72),.32 if bike else .8,1.5 if bike else 2.0),glow)
   trail.hide()
   engine_trails.append(trail)
+ var selected_scene := velocity_glb if bike else bastion_glb
+ if selected_scene != null:
+  var candidate := selected_scene.instantiate()
+  if candidate is Node3D:
+   imported_visual = candidate as Node3D
+   imported_visual.name = "ImportedGLBVisual"
+   imported_visual.scale = velocity_glb_scale if bike else bastion_glb_scale
+   imported_visual.rotation_degrees = velocity_glb_rotation_degrees if bike else bastion_glb_rotation_degrees
+   visual.add_child(imported_visual)
+   prototype_visual.hide()
+  else:
+   push_warning("Vehicle GLB scene root must inherit Node3D; keeping procedural fallback.")
+   if candidate != null:
+    candidate.free()
  reset_vehicle()
 
 func reset_vehicle() -> void:
@@ -106,6 +131,7 @@ func reset_vehicle() -> void:
  suspension_clock=0.0
  visual.rotation=Vector3.ZERO
  visual.position=Vector3.ZERO
+ visual.show()
  for trail in engine_trails:trail.hide()
  hp = max_hp
  occupied = false
