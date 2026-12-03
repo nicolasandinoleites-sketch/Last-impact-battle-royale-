@@ -247,8 +247,7 @@ func verify_sector_batches(game) -> void:
  for child in game.frontier.get_children():
   if child.has_meta("frontier_sector"):
    var sector := str(child.get_meta("frontier_sector"))
-   assert(sector in ["A1","A2","A3","A4","B1","B2","B3","B4",
-    "C1","C2","C3","C4","D1","D2","D3","D4"],"invalid batch sector "+sector)
+   assert(sector in ["A1","A2","B1","B2"],"invalid 128 m render chunk "+sector)
    var bounds: AABB
    if child is MultiMeshInstance3D:
     assert(child.multimesh!=null and child.multimesh.instance_count>0,child.name)
@@ -256,13 +255,13 @@ func verify_sector_batches(game) -> void:
    else:
     assert(child is MeshInstance3D and child.mesh!=null,child.name)
     bounds = child.mesh.get_aabb()
-   assert(bounds.size.x<=70.0 and bounds.size.z<=70.0,
-    "batch spans beyond a tactical sector: "+child.name+" "+str(bounds.size))
+   assert(bounds.size.x<=132.0 and bounds.size.z<=132.0,
+    batch spans beyond a 128 m render chunk: +child.name+" "+str(bounds.size))
    sectors[sector] = true
    groups += 1
- var expected := ["A2","A3","B1","B2","B3","B4","C1","C2","C3","C4","D2","D3"]
- assert(sectors.size()==expected.size(),"expanded visual batches must cover the 12 building sectors: "+str(sectors.keys()))
+ var expected := ["A1","A2","B1","B2"]
+ assert(sectors.size()==expected.size(),"expanded visual batches must cover four 128 m chunks: "+str(sectors.keys()))
  for sector in expected:
   assert(sectors.has(sector),"missing sector batch "+sector)
  assert(groups==game.frontier.batch_draw_groups and groups>0)
- print("FRONTIER SECTOR BATCHES PASS | ",groups," visual groups bounded to 12 building sectors")
+ print("FRONTIER SECTOR BATCHES PASS | ",groups," visual groups bounded to four 128 m chunks")
