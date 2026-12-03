@@ -27,7 +27,7 @@ Key files:
 
 The recovered QA branch implements a square map with `Layout.HALF_EXTENT = 88.0`, therefore 176 × 176 Godot world units/meters, and a 4 × 4 tactical sector grid (16 sectors A1–D4). The 4×4 label describes the sector layout; it does NOT mean 4 km × 4 km.
 
-The production backlog separately records a staged expansion path: 128 m to 256 m, then 512 m only if the benchmark passes. The older R0793 note describes a 256 × 256 m experiment, while the recovered 0.8.1.0 QA map script and QA note specify 176 × 176 m. Treat the current source code and matching QA fixture as the current recovered map footprint; retain the R0793 dimension as historical context, not the current footprint.
+The production backlog separately records a staged expansion path: 128 m to 256 m, then 512 m only if the benchmark passes. The older R0793 note describes a 256 × 256 m experiment, while the recovered 0.8.1.0 QA map script and QA note specify 256 × 256 m (current source after expansion; original recovered QA snapshot was 176 × 176 m). Treat the current source code and matching QA fixture as the current recovered map footprint; retain the R0793 dimension as historical context, not the current footprint.
 
 A previous planning note that described FRONTIER as 6 × 6 km is not supported by the governing master prompt or recovered source. It must not be treated as an approved implementation requirement.
 
@@ -95,3 +95,8 @@ The master prompt identifies baseline `r0754-volume` / commit `e90ee74c036b15712
 ## 9. Evidence scope
 
 This audit is based on repository source inspection at `frontier-4x4-qa-0810`, including project configuration, map/layout/terrain/landmark scripts, Battle Royale and vehicle tests, Tripo asset directory, QA note, master prompt, and production backlog. It is not a runtime or device QA pass.
+
+
+## 256 m expansion update (2026-12-03)
+
+`frontier_layout.gd` now sets a 128 m half-extent. The expanded map redistributes the eight outer annex buildings, 12 perimeter loot sites and four corner yards to the new 256 m boundary. The regression fixture expectations were updated. The prior CI run predates these changes and failed in `rival_auto_reset`; it does not validate this expansion. A fresh Godot 4.6 run and Android exports are still required.
