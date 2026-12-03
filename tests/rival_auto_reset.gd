@@ -12,7 +12,11 @@ func run() -> void:
   await physics_frame
   if director.drops[0].launched and director.drops[1].launched: break
  assert(director.drops[0].launched and director.drops[1].launched)
- assert(game.deployment.flight.jumped and game.deployment.cinematic.timeline.ready_to_exit)
+ assert(game.deployment.flight.jumped)
+ # The cabin cinematic is an optional asset-backed presentation. On CI or builds
+ # without the required aircraft assets, the flight controller exits at its edge.
+ if is_instance_valid(game.deployment.cinematic):
+  assert(game.deployment.cinematic.timeline.ready_to_exit)
  game.reset_round()
  for d in director.drops:
   assert(not d.launched and not d.landed and not d.target.visible)
