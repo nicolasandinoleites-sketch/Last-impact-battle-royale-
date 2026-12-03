@@ -48,3 +48,17 @@ El código fuente de la rama `recovery/frontier-central-qa` usa ahora 256 × 256
 - Confirmados nuevamente package ID, target SDK 35 y ABIs ARM64/ARMv7.
 - Auditorías Tripo adicionales: `assets/tripo/community/manifest/futuristic_bike.md` y `assets/tripo/community/manifest/sci_fi_spaceship.md`. Ninguno está integrado: la moto necesita limpieza/escala/optimización; la nave requiere exportación GLB compatible.
 - El archivo binario de la ciudad sigue sin estar en el repositorio; solo existe su manifiesto técnico. La integración de edificios de ciudad permanece bloqueada hasta disponer del GLB fuente en el espacio de trabajo.
+
+
+## Actualización 2026-12-03 — rebuild FRONTIER 0.8.1.0
+
+- Commit probado: `03a9126ef167aabed67025c2bc4dcb1530d67510` (`Name vehicle visual root for GLB lifecycle QA`).
+- Regresión completa #56: [run 47175863167](https://github.com/nicolasandinoleites-sketch/Last-impact-battle-royale-/actions/runs/47175863167), **success**. Incluye importación Godot 4.6, fixture FRONTIER ampliada y pruebas de vehículos, lobby, despliegue, clases, armas, botín, rivales, smoke, controles táctiles y clip gameplay.
+- Exportación Android #24: [run 47175861658](https://github.com/nicolasandinoleites-sketch/Last-impact-battle-royale-/actions/runs/47175861658), **success**.
+- Artefacto QA: `LastImpact_Frontier_QA.apk`, artefacto GitHub Actions `15761340816`, 72,590,781 bytes.
+- Paquete comprobado: `com.lastimpact.frontier4x4.qa`; versión `0.8.1.0`, versionCode 82, min SDK 24, target SDK 35.
+- ABIs comprobadas dentro del APK: `arm64-v8a` y `armeabi-v7a`. Firma APK verificada por `apksigner`.
+- SHA-256 del APK: `e49a39727b6240c7461fa9ac48856b369fde4018b762ca58886f4b02f21108ce`.
+- La regresión valida la estructura ampliada de 256 × 256 m y 4 × 4 sectores; la exportación Android se genera desde el mismo commit. El artefacto es debug/QA, no release.
+- Pendiente externo: instalación, estabilidad, consumo de memoria, temperatura y FPS medidos en HONOR X5 Plus. La CI no sustituye el perfilado físico.
+- Pendiente de contenido: el GLB de ciudad continúa bloqueado por su exportación/buffers; no se ha integrado ni se han reemplazado RAZE o IGNIS X1.
