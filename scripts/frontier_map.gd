@@ -103,7 +103,7 @@ func build(owner_game) -> void:
 		for x in [-1.0,1.0]:
 			for z in [-1.0,1.0]:
 				# Corner rewards belong in each yard's unobstructed central through-lane.
-				outer_sites.append_array([Vector3(x*112,0,z*28),Vector3(x*104,0,z*104),Vector3(x*28,0,z*112)])
+				outer_sites.append_array([Vector3(x*112,0,z*28),Vector3(x*80,0,z*80),Vector3(x*28,0,z*112)])
 	for sector in sectors:
 		var area: Rect2 = sector["rect"]
 		var center := area.get_center()
@@ -208,7 +208,9 @@ func build_corner_yards(road: Material) -> void:
 	var container := Node3D.new()
 	container.name = "FrontierCornerYards"
 	add_child(container)
-	var centers := [Vector3(-104,0,-104),Vector3(104,0,-104),Vector3(-104,0,104),Vector3(104,0,104)]
+	# Keep the four labeled corner-sector yards inside the initial safe radius.
+	# Their reward lanes stay reachable before the first storm shrink.
+	var centers := [Vector3(-80,0,-80),Vector3(80,0,-80),Vector3(-80,0,80),Vector3(80,0,80)]
 	var stripe := game.mat("aeb9b9") as StandardMaterial3D
 	for index in range(centers.size()):
 		var center: Vector3 = centers[index]
