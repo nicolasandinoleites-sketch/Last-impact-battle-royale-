@@ -55,16 +55,18 @@ func run() -> void:
  assert(game.weapon_id=="IGNIS" and game.owned_weapons.size()==1 and game.ammo==30 and game.reserve==120)
  assert(game.pickups.size()==31 and game.pickups[9].active)
  # Regression: a fully blocked map must return no optional sites, never crash or emit INF.
+ # Keep the empty reservation list explicitly typed for GDScript's typed-array API.
+ var no_reserved: Array[Vector3] = []
  for x in range(game.frontier.cells):
   for z in range(game.frontier.cells):
    game.frontier.grid.set_point_solid(Vector2i(x,z),true)
- assert(game.frontier.arsenal_sites(7300,[])==[])
- assert(game.frontier.utility_sites(7300,[])==[])
+ assert(game.frontier.arsenal_sites(7300,no_reserved).is_empty())
+ assert(game.frontier.utility_sites(7300,no_reserved).is_empty())
  # Only sector A1 remains walkable: the valid pair must still be found even
  # when the deterministic shuffle would previously have selected blocked sectors.
  game.frontier.grid.set_point_solid(Vector2i(24,24),false)
  game.frontier.grid.set_point_solid(Vector2i(28,24),false)
- var sparse: Array[Vector3] = game.frontier.arsenal_sites(7300,[])
+ var sparse: Array[Vector3] = game.frontier.arsenal_sites(7300,no_reserved)
  assert(sparse.size()==2 and sparse==game.frontier.arsenal_sites(7300,[]))
  assert(game.frontier.sector_name(sparse[0])=="HELIX" and game.frontier.sector_name(sparse[1])=="HELIX")
  assert(sparse[0].distance_to(sparse[1])>=3.0)
