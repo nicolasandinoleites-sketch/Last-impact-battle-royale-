@@ -255,6 +255,9 @@ func verify_sector_batches(game) -> void:
     "batch spans beyond a tactical sector: "+child.name+" "+str(bounds.size))
    sectors[sector] = true
    groups += 1
- assert(sectors.size()==16,"expanded visual batches must cover all 16 tactical sectors: "+str(sectors.keys()))
+ var expected := ["A2","A3","B1","B2","B3","B4","C1","C2","C3","C4","D2","D3"]
+ assert(sectors.size()==expected.size(),"expanded visual batches must cover the 12 building sectors: "+str(sectors.keys()))
+ for sector in expected:
+  assert(sectors.has(sector),"missing sector batch "+sector)
  assert(groups==game.frontier.batch_draw_groups and groups>0)
  print("FRONTIER SECTOR BATCHES PASS | ",groups," MultiMesh groups bounded to 16 tactical sectors")
