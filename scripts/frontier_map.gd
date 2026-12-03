@@ -528,14 +528,21 @@ func battle_loot_positions(seed_value: int) -> Array[Vector3]:
 	return result
 
 func arsenal_sites(seed_value: int, reserved: Array[Vector3]) -> Array[Vector3]:
-	# Build valid candidate pools first, then choose up to three sectors with pairs.
-	# This prevents a blocked random sector from starving an available one.
+	# Choose sectors in a seeded order and stop once three valid pairs are found.
+	# If a selected sector is blocked, continue to the next available sector.
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value+8900
 	var result: Array[Vector3] = []
-	var candidates_by_sector: Dictionary = {}
-	var available_sectors: Array[int] = []
-	for sector_index in range(sectors.size()):
+	var order: Array[int] = [0,1,2,3]
+	# Deterministic Fisher-Yates shuffle; do not use global random state.
+	for i in range(order.size()-1,0,-1):
+		var swap_index := rng.randi_range(0,i)
+		var temp := order[i]
+		order[i] = order[swap_index]
+		order[swap_index] = temp
+	for sector_index in order:
+		if result.size()>=6:
+			break
 		var bounds: Rect2 = sectors[sector_index].rect
 		var candidates: Array[Vector3] = []
 		for x in range(0,cells,4 if expanded else 2):
@@ -550,19 +557,9 @@ func arsenal_sites(seed_value: int, reserved: Array[Vector3]) -> Array[Vector3]:
 				for prior in reserved:
 					if point.distance_to(prior)<4.0: blocked = true
 				if not blocked: candidates.append(point)
-		if candidates.size()>=2:
-			candidates_by_sector[sector_index] = candidates
-			available_sectors.append(sector_index)
-	# Deterministic Fisher-Yates shuffle; do not use global random state.
-	for i in range(available_sectors.size()-1,0,-1):
-		var swap_index := rng.randi_range(0,i)
-		var temp := available_sectors[i]
-		available_sectors[i] = available_sectors[swap_index]
-		available_sectors[swap_index] = temp
-	for i in range(mini(3,available_sectors.size())):
-		var candidates: Array[Vector3] = candidates_by_sector[available_sectors[i]]
+		if candidates.size()<2:
+			continue
 		var first: Vector3 = candidates[rng.randi_range(0,candidates.size()-1)]
-		result.append(first)
 		var second := Vector3.ZERO
 		var second_found := false
 		var distance := INF
@@ -573,6 +570,7 @@ func arsenal_sites(seed_value: int, reserved: Array[Vector3]) -> Array[Vector3]:
 				second = point
 				second_found = true
 		if second_found:
+			result.append(first)
 			result.append(second)
 	return result
 
