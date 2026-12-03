@@ -64,3 +64,10 @@ Blocking issues:
 - Do not modify `main`; this work targets `recovery/frontier-central-qa`.
 - Runway is not part of the LAST IMPACT workflow.
 - This intake record does not claim that the GLB has been imported into Godot, optimized, or tested on Android.
+
+
+## Follow-up binary validation — 2026-12-03
+
+The owner reattached the source GLB and its SHA-256 matches the handoff above. A local structural parse confirms the single-mesh / single-node structure and 2,628,927 position vertices. A second independent mesh load (Trimesh 4.11.1) fails while resolving buffer index 1: the GLB JSON declares a second buffer without a URI, while the GLB container has only one BIN chunk. The JSON also marks `EXT_meshopt_compression` as required and uses it for buffer views referencing that second buffer.
+
+**Import status: blocked pending a clean export.** Godot 4.6 import compatibility has not been established; do not infer that the model is corrupt in every importer, but do not integrate it based on the current evidence. Re-export from Tripo as a self-contained standard GLB with one embedded BIN buffer and no required `EXT_meshopt_compression` / meshopt dependency, or provide a validated decompressed glTF 2.0 export. Then rerun structural parsing, Godot headless import, and scene inspection before partitioning or optimizing.
