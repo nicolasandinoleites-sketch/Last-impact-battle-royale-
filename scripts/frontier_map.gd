@@ -527,6 +527,10 @@ func arsenal_sites(seed_value: int, reserved: Array[Vector3]) -> Array[Vector3]:
 				for prior in reserved:
 					if point.distance_to(prior)<4.0: blocked = true
 				if not blocked: candidates.append(point)
+		# Sparse or heavily obstructed sectors may have no valid sample cells.
+		# Never call randi_range(0, -1) or emit Vector3.INF as an arsenal site.
+		if candidates.is_empty():
+			continue
 		var first: Vector3 = candidates[rng.randi_range(0,candidates.size()-1)]
 		result.append(first)
 		var closest := Vector3.INF
@@ -536,7 +540,8 @@ func arsenal_sites(seed_value: int, reserved: Array[Vector3]) -> Array[Vector3]:
 			if gap>=3.0 and gap<distance:
 				distance = gap
 				closest = point
-		result.append(closest)
+		if closest != Vector3.INF:
+			result.append(closest)
 	return result
 
 func utility_sites(seed_value: int, reserved: Array[Vector3]) -> Array[Vector3]:
@@ -558,7 +563,9 @@ func utility_sites(seed_value: int, reserved: Array[Vector3]) -> Array[Vector3]:
 				for prior in reserved:
 					if prior.distance_to(point)<4.0: blocked = true
 				if not blocked: options.append(point)
-		result.append(options[rng.randi_range(0,options.size()-1)])
+		# Keep generation deterministic while tolerating a sector with no free utility cell.
+		if not options.is_empty():
+			result.append(options[rng.randi_range(0,options.size()-1)])
 	return result
 
 func expansion_loot(seed_value: int, reserved: Array[Vector3]) -> Array[Vector3]:
