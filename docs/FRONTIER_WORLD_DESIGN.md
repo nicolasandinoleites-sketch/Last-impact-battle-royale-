@@ -1,20 +1,20 @@
 # FRONTIER — Recovered Map Specification and Expansion Plan
 Authority: `docs/MASTER_PROMPT.md`, `docs/PRODUCTION_BACKLOG.md`
 Source implementation: `scripts/frontier_map.gd`, `frontier_layout.gd`, `frontier_terrain.gd`
-Current recovered QA footprint: 176 × 176 m, 4 × 4 sectors
+Target expanded footprint: 256 × 256 m, 4 × 4 sectors
 
-## 1. Current source-of-truth footprint
+## 1. Expanded source-of-truth footprint
 
-The recovered branch defines `Layout.HALF_EXTENT = 88.0`, producing a 176 × 176 m square map. The tactical grid has four columns and four rows, with sector labels A1–D4. Grid cells are 2 m.
+The recovery branch now targets `Layout.HALF_EXTENT = 128.0`, producing a 256 × 256 m square map. The tactical grid has four columns and four rows, with sector labels A1–D4; each sector is 64 × 64 m and grid cells remain 2 m. The four district identities remain HELIX, NEXUS, FORGE and HARBOR.
 
-Do not describe this implementation as a 4 km map. The phrase 4 × 4 means 16 tactical sectors. The backlog records a staged expansion path from 128 m to 256 m, then 512 m only if measured performance allows.
+The expansion changes world bounds and redistributes outer points of interest; it is not a 4 km map or a stretched texture. The 512 m stage remains conditional on measured Android performance.
 
 ## 2. Existing map structure
 
 - Four districts: HELIX, NEXUS, FORGE, HARBOR.
 - Four landmark buildings, built with procedural geometry.
-- Twelve building centers in expanded mode.
-- Four corner yards at A1, D1, A4, D4.
+- Twelve building centers in expanded mode, redistributed across inner and outer tactical sectors.
+- Four corner yards at A1, D1, A4, D4, moved into the outer corners of the 256 m footprint.
 - Eight secondary annex entrances.
 - Four terrain crossings.
 - Four arterial avenue corridors.
@@ -52,7 +52,7 @@ Tripo AI/community assets must be checked for licensing, topology, UVs, material
 
 ## 5. Expansion gates
 
-The production backlog calls for expanding from 128 m to 256 m, and then 512 m only if the benchmark passes. Each expansion requires:
+The 256 m implementation is now in the recovery branch and must pass the expanded regression suite before it is accepted. The 512 m stage remains conditional on benchmark results. Each expansion requires:
 - Sector streaming plan.
 - World bounds and playable boundary validation.
 - Navigation rebuild and route tests.
@@ -69,3 +69,11 @@ Do not jump directly to kilometer-scale terrain without revising the master prom
 The recovered `docs/frontier-4x4-qa.md` describes tests for 16 sectors, interiors, collision, yard entrances, annex access, 128 loot seeds, deployment, vehicles and lobby entry. It also explicitly states that physical installation and HONOR X5 Plus performance remain pending.
 
 A QA note is not a substitute for rerunning the current branch's tests and checking the generated APK.
+
+
+## 7. 256 m implementation validation
+
+- World half-extent: 128 m; total footprint: 256 × 256 m.
+- Tactical sector size: 64 × 64 m; 16 sectors A1–D4; 2 m navigation cells.
+- Eight outer annex buildings and four inner landmarks remain distinct; four corner yards and outer loot sites are redistributed toward the new perimeter.
+- Required gates: all route/collision/interior/loot/deployment/vehicle tests, Android ARM64/ARMv7 export, then physical HONOR X5 Plus frame-time and memory profiling. Until those checks complete, 256 m is implemented in source but not certified for device performance.
