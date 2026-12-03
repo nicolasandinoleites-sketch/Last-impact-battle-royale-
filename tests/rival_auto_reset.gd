@@ -26,10 +26,16 @@ func run() -> void:
   await physics_frame
   if not director.enabled and not game.deployment_active(): break
  assert(not director.enabled and not game.deployment_active())
+ var Surface = preload("res://scripts/deployment_surface.gd")
  for d in director.drops:
   assert(d.landed and d.released and d.clear)
   assert(d.target.is_physics_processing())
-  assert(absf(d.land_at.y)<0.15)
+  # Landing may occur on raised, walkable map geometry; validate against the
+  # actual collision surface instead of assuming every sector is at Y=0.
+  var surface = Surface.new()
+  surface.configure(d.target.get_world_3d().direct_space_state,[d.target.get_rid()])
+  var floor_y: float = surface.height_below(d.land_at)
+  assert(is_finite(floor_y) and absf(d.land_at.y-floor_y)<0.15)
  assert(director.drops[0].land_at.distance_to(director.drops[1].land_at)>15.0)
  print("R0784 AUTO RESET PASS | no input, interrupted descent, clean second deployment")
  game.queue_free()
