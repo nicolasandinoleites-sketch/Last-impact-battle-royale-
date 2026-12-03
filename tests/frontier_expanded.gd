@@ -8,6 +8,14 @@ func run() -> void:
  await physics_frame
  assert(game.frontier.expanded and game.frontier.half_extent==128.0)
  assert(game.frontier.grid.region.size==Vector2i(128,128))
+ # Exact world-edge and sector-index regression checks for the 256 m map.
+ assert(Layout.grid_sector(Vector3(-128,0,-128))==Vector2i(0,0))
+ assert(Layout.grid_sector(Vector3(127.999,0,127.999))==Vector2i(3,3))
+ assert(Layout.grid_sector(Vector3(0,0,0))==Vector2i(2,2))
+ assert(game.frontier.cell_at(Vector3(-128,0,-128))==Vector2i(0,0))
+ assert(game.frontier.cell_at(Vector3(127.999,0,127.999))==Vector2i(127,127))
+ for center: Vector3 in game.frontier.building_centers:
+  assert(absf(center.x)<128.0 and absf(center.z)<128.0)
  assert(game.frontier.buildings.size()==12 and game.pickups.size()==31)
  verify_building_interiors(game)
  verify_landmarks(game)
