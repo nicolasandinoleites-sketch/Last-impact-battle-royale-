@@ -256,7 +256,7 @@ func verify_sector_batches(game) -> void:
     assert(child is MeshInstance3D and child.mesh!=null,child.name)
     bounds = child.mesh.get_aabb()
    assert(bounds.size.x<=132.0 and bounds.size.z<=132.0,
-    batch spans beyond a 128 m render chunk: +child.name+" "+str(bounds.size))
+    "batch spans beyond a 128 m render chunk: "+child.name+" "+str(bounds.size))
    sectors[sector] = true
    groups += 1
  var expected := ["A1","A2","B1","B2"]
