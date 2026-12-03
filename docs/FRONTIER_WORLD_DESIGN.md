@@ -14,8 +14,8 @@ The expansion changes world bounds and redistributes outer points of interest; i
 - Four districts: HELIX, NEXUS, FORGE, HARBOR.
 - Four landmark buildings, built with procedural geometry.
 - Twelve building centers in expanded mode, redistributed across inner and outer tactical sectors.
-- Four corner yards at A1, D1, A4, D4, moved into the outer corners of the 256 m footprint.
-- Eight secondary annex entrances.
+- Four corner-sector yards at A1, D1, A4, D4, centered at (±80, ±80) m. They remain in the four outermost sectors while their center lanes and reward spawns stay within the initial 121 m safe radius (center radius ≈113.1 m).
+- Eight secondary annex entrances. The 2 m navigation raster explicitly keeps the tested side-door corridor cells walkable after obstacle rasterization; capsule sweeps separately verify physical clearance.
 - Four terrain crossings.
 - Four arterial avenue corridors.
 - Paso Helix terrain connection.
