@@ -1,6 +1,6 @@
 extends RefCounted
 
-const HALF_EXTENT := 88.0
+const HALF_EXTENT := 128.0
 const GRID_SIZE := 4
 const TILE_SIZE := HALF_EXTENT*2.0/GRID_SIZE
 const AVENUE := TILE_SIZE
