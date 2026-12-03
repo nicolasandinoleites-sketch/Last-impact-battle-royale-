@@ -60,6 +60,14 @@ func run() -> void:
    game.frontier.grid.set_point_solid(Vector2i(x,z),true)
  assert(game.frontier.arsenal_sites(7300,[])==[])
  assert(game.frontier.utility_sites(7300,[])==[])
+ # Only sector A1 remains walkable: the valid pair must still be found even
+ # when the deterministic shuffle would previously have selected blocked sectors.
+ game.frontier.grid.set_point_solid(Vector2i(24,24),false)
+ game.frontier.grid.set_point_solid(Vector2i(28,24),false)
+ var sparse: Array[Vector3] = game.frontier.arsenal_sites(7300,[])
+ assert(sparse.size()==2 and sparse==game.frontier.arsenal_sites(7300,[]))
+ assert(game.frontier.sector_name(sparse[0])=="HELIX" and game.frontier.sector_name(sparse[1])=="HELIX")
+ assert(sparse[0].distance_to(sparse[1])>=3.0)
  print("R0789 ARSENAL PASS | 4 weapon types, 2 carry slots, 3 ammo families plus energy, 50 seeds, pickup, swap, cap, reset")
  game.queue_free()
  await process_frame
