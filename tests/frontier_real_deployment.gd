@@ -52,4 +52,16 @@ func run() -> void:
  assert(game.deployment_active() and not assets.pack.glider.visible)
  assert(cinematic.timeline.opening==0.0)
  print("REAL CINEMATIC DEPLOYMENT PASS | RAZE, aircraft, cabin, ramp, pack, FX, landing, reset")
+ # Release the freshly restarted deployment and all scene-owned GLB instances
+ # before SceneTree exits; direct quit leaves one retained resource at shutdown.
+ game.deployment.finish()
+ game.queue_free()
+ await process_frame
+ await process_frame
+ controller = null
+ cinematic = null
+ assets = null
+ game = null
+ await process_frame
+ OS.delay_msec(180)
  quit()
