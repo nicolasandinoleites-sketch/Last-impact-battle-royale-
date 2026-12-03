@@ -52,7 +52,8 @@ func run() -> void:
     "corner reward must be centered in safe through-lane: "+str(reward_pos))
    assert(game.pickups[20+i*3].kind==["MED","CASH","AMMO","SHIELD"][i])
  game.zone.advance(137.0)
- assert(is_equal_approx(game.zone.radius,43.5))
+ assert(is_equal_approx(game.zone.radius,63.5),
+  "256 m map midpoint must shrink from 121 m to 6 m: "+str(game.zone.radius))
  game.reset_round()
  assert(game.zone.radius==121.0 and game.pickups.size()==31)
  game.deployment.finish()
