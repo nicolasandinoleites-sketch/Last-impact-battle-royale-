@@ -15,3 +15,14 @@ Si el exportador no-Gradle 4.7.2 escribe dos proveedores con la misma autoridad 
 ## Estado de la expansión 256 m
 
 El código fuente de la rama `recovery/frontier-central-qa` usa ahora 256 × 256 m. La ejecución CI registrada en este documento es anterior al cambio y no certifica el mapa ampliado. Se debe generar una APK nueva, comprobar ARM64/ARMv7 y ejecutar profiling físico en HONOR X5 Plus antes de aprobarla.
+
+## Actualización 2026-12-03 — minimapa y APK FRONTIER
+
+- El minimapa de la versión ampliada identifica las 16 celdas tácticas A1–D4. Los rótulos se dibujan solo en FRONTIER de supervivencia; el HUD de escenas no supervivencia conserva el comportamiento anterior.
+- Commit de corrección: `69253d1b8e78ac6311b7415db92227c30c58b7fd`.
+- Regresión CI #36: [run 47162224490](https://github.com/nicolasandinoleites-sketch/Last-impact-battle-royale-/actions/runs/47162224490), **success**.
+- Exportación Android: [run 47162223973](https://github.com/nicolasandinoleites-sketch/Last-impact-battle-royale-/actions/runs/47162223973), **success**.
+- Artefacto APK QA: `LastImpact_Frontier_QA.apk`, artefacto GitHub Actions `15755255124`, 72,588,531 bytes.
+- SHA-256: `9836e5003839724002ae301284dddb572449883720bfc6b5a1e5dc5d436d67f6`.
+- Paquete: `com.lastimpact.frontier4x4.qa`; versionCode 82; target SDK 35; ABIs `arm64-v8a` y `armeabi-v7a`.
+- La APK es una compilación debug de QA. Instalación, estabilidad y rendimiento físico en HONOR X5 Plus siguen pendientes; CI y presencia de ambas ABIs no sustituyen la prueba en el teléfono.
