@@ -378,10 +378,10 @@ func static_block(pos: Vector3, dimensions: Vector3, material: Material, collide
 		shape.size = dimensions
 		collision.shape = shape
 		body.add_child(collision)
-	# Keep expanded-map MultiMesh bounds inside one 64 m tactical sector.
+	# Keep expanded-map MultiMesh bounds inside one 128 m render chunk.
 	# This allows Godot to cull distant sector batches instead of keeping one
 	# district-wide AABB visible from every camera position.
-	var sector := Layout.sector_label(pos) if expanded else "LEGACY"
+	var sector := Layout.batch_chunk_label(pos) if expanded else "LEGACY"
 	var scope := batch_region+"_"+sector
 	var key := "%s|%s|%s" % [scope,str(dimensions),str(material.get_instance_id())]
 	if not block_batches.has(key):
