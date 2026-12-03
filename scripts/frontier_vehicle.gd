@@ -61,6 +61,7 @@ func _ready() -> void:
  collider.position.y = shape.size.y*0.5
  add_child(collider)
  visual = Node3D.new()
+ visual.name = "Visual"
  add_child(visual)
  prototype_visual = Node3D.new()
  prototype_visual.name = "ProceduralFallback"
