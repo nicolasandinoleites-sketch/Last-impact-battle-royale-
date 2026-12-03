@@ -398,8 +398,10 @@ func flush_block_batches() -> void:
 		mesh.material = data["material"]
 		if positions.size()==1:
 			var single := MeshInstance3D.new()
+			single.name = "FrontierBatch_"+str(data["scope"])
 			single.mesh = mesh
 			single.position = positions[0]
+			single.set_meta("frontier_sector",str(data["sector"]))
 			add_child(single)
 		else:
 			var instances := MultiMesh.new()
