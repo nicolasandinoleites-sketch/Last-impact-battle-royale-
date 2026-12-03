@@ -38,3 +38,13 @@ El código fuente de la rama `recovery/frontier-central-qa` usa ahora 256 × 256
 - SHA-256: `c0f2a239d0f3b5b2d2df82ba0dc471c25dc299928ea628e56d5e1a5e6991d85e`.
 - Paquete `com.lastimpact.frontier4x4.qa`, versionCode 82, target SDK 35, ABIs ARM64 y ARMv7.
 - La ganancia real de rendimiento y el coste de draw calls deben medirse en HONOR X5 Plus; todavía no hay benchmark físico ni aprobación de dispositivo.
+
+## Rebuild de referencia de la rama documentada
+
+- Commit de documentación y QA: `c46d13a312b6ba28a629c8bfc0e6ac4631197907`.
+- Regresión: [run 47164185271](https://github.com/nicolasandinoleites-sketch/Last-impact-battle-royale-/actions/runs/47164185271), **success**.
+- Android QA: [run 47164185262](https://github.com/nicolasandinoleites-sketch/Last-impact-battle-royale-/actions/runs/47164185262), **success**.
+- Artefacto: `15753629074`, 72,589,751 bytes. SHA-256: `4b3ea4c0e6a22c128e98cda1587d358fac9a6f9c40510accbf0bfc183ff3ba1d`.
+- Confirmados nuevamente package ID, target SDK 35 y ABIs ARM64/ARMv7.
+- Auditorías Tripo adicionales: `assets/tripo/community/manifest/futuristic_bike.md` y `assets/tripo/community/manifest/sci_fi_spaceship.md`. Ninguno está integrado: la moto necesita limpieza/escala/optimización; la nave requiere exportación GLB compatible.
+- El archivo binario de la ciudad sigue sin estar en el repositorio; solo existe su manifiesto técnico. La integración de edificios de ciudad permanece bloqueada hasta disponer del GLB fuente en el espacio de trabajo.
