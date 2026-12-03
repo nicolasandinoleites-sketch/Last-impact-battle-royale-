@@ -102,7 +102,8 @@ func build(owner_game) -> void:
 		sectors[3].rect = Rect2(0,0,span,span)
 		for x in [-1.0,1.0]:
 			for z in [-1.0,1.0]:
-				outer_sites.append_array([Vector3(x*112,0,z*28),Vector3(x*100,0,z*100),Vector3(x*28,0,z*112)])
+				# Corner rewards belong in each yard's unobstructed central through-lane.
+				outer_sites.append_array([Vector3(x*112,0,z*28),Vector3(x*104,0,z*104),Vector3(x*28,0,z*112)])
 	for sector in sectors:
 		var area: Rect2 = sector["rect"]
 		var center := area.get_center()
@@ -428,6 +429,14 @@ func build_grid() -> void:
 				var center := cell_center(id)
 				if expanded_bounds.has_point(Vector2(center.x,center.z)):
 					grid.set_point_solid(id,true)
+	# The capsule-traversal fixture verifies these exact door corridors are physically clear.
+	# Reconcile the 2 m navigation raster with the narrower 2.7 m annex door openings.
+	for entry: Dictionary in secondary_entrances:
+		var gate_cell := cell_at(entry.gate)
+		var side_step := Vector2i(roundi(entry.side),0)
+		for id in [gate_cell,gate_cell+side_step,gate_cell-side_step]:
+			if grid.is_in_boundsv(id):
+				grid.set_point_solid(id,false)
 	routes_ready = true
 
 func nearest_open(id: Vector2i) -> Vector2i:
