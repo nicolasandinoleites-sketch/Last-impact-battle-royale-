@@ -48,8 +48,8 @@ func run() -> void:
   assert(outer_sectors.size()==12)
   for i in range(4):
    var reward_pos: Vector3 = sites[20+i*3]
-   assert(absf(reward_pos.x)==104.0 and absf(reward_pos.z)==104.0,
-    "corner reward must be centered in through-lane: "+str(reward_pos))
+   assert(absf(reward_pos.x)==80.0 and absf(reward_pos.z)==80.0,
+    "corner reward must be centered in safe through-lane: "+str(reward_pos))
    assert(game.pickups[20+i*3].kind==["MED","CASH","AMMO","SHIELD"][i])
  game.zone.advance(137.0)
  assert(is_equal_approx(game.zone.radius,43.5))
