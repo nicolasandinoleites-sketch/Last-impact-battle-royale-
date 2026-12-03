@@ -86,9 +86,19 @@ func build(owner_game) -> void:
 	var accent: StandardMaterial3D = game.mat("a86a42")
 	accent.albedo_texture = Art.panel_texture()
 	for x in [-half_extent,half_extent]:
-		wall(Vector3(x,1.5,0),Vector3(0.6,3.0,half_extent*2),wall_mat)
+		if expanded:
+			for segment in range(Layout.GRID_SIZE):
+				var z_center := -half_extent+(float(segment)+0.5)*Layout.TILE_SIZE
+				wall(Vector3(x,1.5,z_center),Vector3(0.6,3.0,Layout.TILE_SIZE),wall_mat)
+		else:
+			wall(Vector3(x,1.5,0),Vector3(0.6,3.0,half_extent*2),wall_mat)
 	for z in [-half_extent,half_extent]:
-		wall(Vector3(0,1.5,z),Vector3(half_extent*2,3.0,0.6),wall_mat)
+		if expanded:
+			for segment in range(Layout.GRID_SIZE):
+				var x_center := -half_extent+(float(segment)+0.5)*Layout.TILE_SIZE
+				wall(Vector3(x_center,1.5,z),Vector3(Layout.TILE_SIZE,3.0,0.6),wall_mat)
+		else:
+			wall(Vector3(0,1.5,z),Vector3(half_extent*2,3.0,0.6),wall_mat)
 	sectors = [
 		{"name":"HELIX","rect":Rect2(-62,-62,62,62),"color":Color("455e65")},
 		{"name":"NEXUS","rect":Rect2(0,-62,62,62),"color":Color("4f5d72")},
