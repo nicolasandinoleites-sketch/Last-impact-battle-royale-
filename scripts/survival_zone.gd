@@ -1,4 +1,5 @@
 extends Node3D
+const Layout = preload("res://scripts/frontier_layout.gd")
 const START_RADIUS := 54.0
 const END_RADIUS := 6.0
 const GRACE := 25.0
@@ -142,9 +143,9 @@ func _process(delta: float) -> void:
 		volume_material.set_shader_parameter("wind_time",wind_clock)
 
 func configure_expanded() -> void:
-	start_radius = 114.0
-	grace = 45.0
-	shrink_time = 300.0
+	start_radius = Layout.START_RADIUS
+	grace = 32.0
+	shrink_time = 210.0
 	reset_zone()
 
 func reset_zone() -> void:

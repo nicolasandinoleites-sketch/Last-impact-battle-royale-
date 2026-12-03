@@ -1,4 +1,5 @@
 extends Node3D
+const Layout = preload("res://scripts/frontier_layout.gd")
 const Vehicle = preload("res://scripts/frontier_vehicle.gd")
 var game
 var vehicles: Array[CharacterBody3D] = []
@@ -7,7 +8,7 @@ var saved_mask := 1
 
 func configure(owner_game) -> void:
  game = owner_game
- for data in [["VELOCITY",Vector3(58,0.02,12)],["BASTION",Vector3(-58,0.02,-12)]]:
+ for data in [["VELOCITY",Vector3(Layout.AVENUE,0.02,12)],["BASTION",Vector3(-Layout.AVENUE,0.02,-12)]]:
   var vehicle := Vehicle.new()
   vehicle.model_id = data[0]
   vehicle.position = data[1]

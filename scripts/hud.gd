@@ -1,6 +1,7 @@
 extends Control
 var game
 const Layout=preload("res://scripts/hud_layout.gd")
+const FrontierLayout=preload("res://scripts/frontier_layout.gd")
 var layout=Layout.new()
 var move_id := -1
 var look_id := -1
@@ -111,7 +112,7 @@ func _draw() -> void:
 	var font := int(12*u)
 	draw_minimap(u)
 	draw_rect(Rect2(at(0.145,0.025),Vector2(190,78)*u),DARK)
-	label_at(at(0.145,0.025)+Vector2(9,16)*u,"LAST IMPACT / R0797",int(14*u),ACCENT)
+	label_at(at(0.145,0.025)+Vector2(9,16)*u,"LAST IMPACT / 4×4 QA",int(14*u),ACCENT)
 	label_at(at(0.145,0.025)+Vector2(9,33)*u,"FPS %d · MEM EST %.0f MB" % [cached_fps,cached_mem],font)
 	label_at(at(0.145,0.025)+Vector2(9,50)*u,"OBJETIVOS  %d / %d" % [game.eliminated,game.targets.size()],font)
 	if game.survival_mode and not game.telemetry.latest.is_empty():
@@ -383,10 +384,6 @@ func draw_minimap(u: float) -> void:
 	var area := Rect2(at(0.025,0.025),Vector2(95,95)*u)
 	draw_rect(area,DARK)
 	draw_rect(area,Color("607987"),false,1.0)
-	for fraction in [0.25,0.5,0.75]:
-		var d: float = area.size.x*fraction
-		draw_line(area.position+Vector2(d,0),area.position+Vector2(d,area.size.y),Color(0.5,0.65,0.72,0.18),1.0)
-		draw_line(area.position+Vector2(0,d),area.position+Vector2(area.size.x,d),Color(0.5,0.65,0.72,0.18),1.0)
 	var middle := area.get_center()
 	var k: float = 95.0*u/(game.frontier.half_extent*2.0 if game.survival_mode else 80.0)
 	if game.survival_mode:
@@ -395,10 +392,24 @@ func draw_minimap(u: float) -> void:
 			var color: Color = sector["color"]
 			color.a = 0.5
 			draw_rect(Rect2(middle+bounds.position*k,bounds.size*k),color)
+	for index in range(1,FrontierLayout.GRID_SIZE):
+		var d := area.size.x*float(index)/FrontierLayout.GRID_SIZE
+		var grid_color := Color(0.65,0.76,0.82,0.45)
+		draw_line(area.position+Vector2(d,0),area.position+Vector2(d,area.size.y),grid_color,1.0)
+		draw_line(area.position+Vector2(0,d),area.position+Vector2(area.size.x,d),grid_color,1.0)
+	if game.survival_mode:
 		for bounds in game.frontier.buildings:
 			draw_rect(Rect2(middle+bounds.position*k,bounds.size*k),Color("8aa5ad"),false,1.0)
+		for yard: Dictionary in game.frontier.corner_yards:
+			var anchor: Vector3 = yard.center
+			var marker := middle+Vector2(anchor.x,anchor.z)*k
+			# Ring remains visible even with a pickup marker in the middle.
+			draw_arc(marker,4.8*u,0,TAU,12,yard.color,1.5*u,true)
 		centered(area.get_center()+Vector2(0,-area.size.y*0.5+8*u),"N",int(10*u))
-		centered(area.get_center()+Vector2(0,area.size.y*0.5+9*u),game.frontier.sector_name(game.player.global_position),int(10*u))
+		var location: String = game.frontier.sector_name(game.player.global_position)
+		if game.frontier.expanded:
+			location = FrontierLayout.sector_label(game.player.global_position)+" · "+game.frontier.nearby_location_name(game.player.global_position)
+		centered(middle+Vector2(0,area.size.y*0.5+9*u),location,int(10*u))
 	if game.survival_mode:
 		draw_arc(middle,float(game.zone.radius)*k,0,TAU,48,Color("5ecdf2"),1.5*u,true)
 	if game.survival_mode:

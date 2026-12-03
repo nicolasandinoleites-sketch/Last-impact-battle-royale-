@@ -1,4 +1,5 @@
 extends RefCounted
+const Layout = preload("res://scripts/frontier_layout.gd")
 # Flight prototype; ground sampler is a caller-provided terrain height, not root motion.
 enum Phase { INTRO, IN_PLANE, FREEFALL, GLIDE, LAND, GROUND }
 const EDGE := 58.0
@@ -16,9 +17,9 @@ var jumped := false
 var ground_y := 0.0
 var time_in_phase := 0.0
 func configure_expanded() -> void:
- edge = 122.0
- altitude = 104.0
- start_x = -104.0
+ edge = Layout.FLIGHT_EDGE
+ altitude = 82.0
+ start_x = -edge+10.0
 
 func reset() -> void:
  phase = Phase.INTRO

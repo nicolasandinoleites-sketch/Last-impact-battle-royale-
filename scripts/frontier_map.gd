@@ -1,12 +1,46 @@
 extends Node3D
+const HelixPass = preload("res://scripts/frontier_helix_pass.gd")
+const Landmark = preload("res://scripts/frontier_landmark.gd")
+const AnnexInterior = preload("res://scripts/frontier_annex_interior.gd")
+const CornerYard = preload("res://scripts/frontier_corner_yard.gd")
+const TerrainCrossing = preload("res://scripts/frontier_terrain.gd")
+const Layout = preload("res://scripts/frontier_layout.gd")
 const Art = preload("res://scripts/arena_art.gd")
 const HALF := 64.0
 const CELL := 2.0
 const CELLS := 64
+const DISTRICT_FINISHES := {
+	"HELIX": ["50636c","263c48","65adc0"],
+	"NEXUS": ["494b69","2d374e","b18ee6"],
+	"FORGE": ["654c40","353436","ef9e57"],
+	"HARBOR": ["415c58","283e40","6fcbb1"],
+}
+# Local center (x, z) and dimensions. Each layout leaves the north–south aisle open.
+const DISTRICT_INTERIORS := {
+	"HELIX": [
+		[Vector2(-3.35,-1.65),Vector3(2.2,1.05,1.1)],
+		[Vector2(-3.35,1.85),Vector3(2.2,1.05,1.1)],
+	],
+	"NEXUS": [
+		[Vector2(-3.5,0),Vector3(1.7,1.85,2.8)],
+		[Vector2(3.5,0),Vector3(1.7,1.85,2.8)],
+	],
+	"FORGE": [
+		[Vector2(-3.35,-2.3),Vector3(2.1,1.55,2.5)],
+		[Vector2(3.35,2.3),Vector3(2.1,1.55,2.5)],
+	],
+	"HARBOR": [
+		[Vector2(3.35,-1.7),Vector3(2.2,1.2,1.1)],
+		[Vector2(3.35,1.7),Vector3(2.2,1.6,1.65)],
+	],
+}
 var half_extent := HALF
 var cells := CELLS
 var expanded := false
+var secondary_entrances: Array[Dictionary] = []
+var corner_yards: Array[Dictionary] = []
 var outer_sites: Array[Vector3] = []
+var terrain_crossings: Array[TerrainCrossing] = []
 var game
 var grid := AStarGrid2D.new()
 var obstacles: Array[Rect2] = []
@@ -32,9 +66,14 @@ func build(owner_game) -> void:
 	game = owner_game
 	expanded = game.experimental_deployment
 	if expanded:
-		half_extent = 128.0
-		cells = 128
-		building_centers.append_array([Vector3(-84,0,-54),Vector3(84,0,-54),Vector3(-84,0,54),Vector3(84,0,54),Vector3(-48,0,-88),Vector3(48,0,-88),Vector3(-48,0,88),Vector3(48,0,88)])
+		half_extent = Layout.HALF_EXTENT
+		cells = roundi(half_extent*2.0/CELL)
+		building_centers.assign([Vector3(-32,0,-28),Vector3(32,0,-28),Vector3(-32,0,28),Vector3(32,0,28)])
+		for index in range(4):
+			loot_sites[index+3] = building_centers[index]
+		for x in [-1.0,1.0]:
+			for z in [-1.0,1.0]:
+				building_centers.append_array([Vector3(x*65,0,z*26),Vector3(x*27,0,z*65)])
 	batch_enabled = OS.get_environment("LASTIMPACT_LEGACY_BLOCKS")!="1"
 	var floor_mat: StandardMaterial3D = game.mat("67767a")
 	floor_mat.albedo_texture = Art.floor_texture()
@@ -63,7 +102,7 @@ func build(owner_game) -> void:
 		sectors[3].rect = Rect2(0,0,span,span)
 		for x in [-1.0,1.0]:
 			for z in [-1.0,1.0]:
-				outer_sites.append_array([Vector3(x*73,0,z*37),Vector3(x*70,0,z*72),Vector3(x*35,0,z*78)])
+				outer_sites.append_array([Vector3(x*58,0,z*17),Vector3(x*52,0,z*54),Vector3(x*15,0,z*56)])
 	for sector in sectors:
 		var area: Rect2 = sector["rect"]
 		var center := area.get_center()
@@ -72,9 +111,26 @@ func build(owner_game) -> void:
 		tile.albedo_texture = sector_texture(str(sector["name"]))
 		tile.uv1_scale = Vector3.ONE*(area.size.x/4.0)
 		slab(Vector3(center.x,0.006,center.y),Vector3(area.size.x,0.012,area.size.y),tile)
-	for center in building_centers:
-		batch_region = "building_%s" % str(center)
-		building(center,wall_mat,roof_mat,accent)
+	var finishes := district_finishes(wall_mat,roof_mat,accent) if expanded else {}
+	for index in range(building_centers.size()):
+		var center := building_centers[index]
+		if expanded:
+			# Three nearby buildings share meshes and materials within each quadrant.
+			var district := sector_name(center)
+			var finish: Array = finishes[district]
+			batch_region = "building_"+district
+			if index<4:
+				building(center,finish[0],finish[1],finish[2])
+			else:
+				var side := -signf(center.x) if absf(center.x)>Layout.AVENUE else signf(center.x)
+				var gate_z := -side*3.45 if district=="FORGE" else signf(center.z)*3.45
+				building(center,finish[0],finish[1],finish[2],side,gate_z)
+				var trim := finish[2] as StandardMaterial3D
+				stage_annex(center,district,(index-4)%2,side,gate_z,trim.albedo_color)
+			furnish_building(center,DISTRICT_INTERIORS[district],finish[0],finish[2])
+		else:
+			batch_region = "building_%s" % str(center)
+			building(center,wall_mat,roof_mat,accent)
 	batch_region = "cover"
 	for p in [Vector3(-6,0.75,1),Vector3(7,0.75,3),Vector3(4,0.75,-10),Vector3(-11,0.75,-14),Vector3(15,0.75,-4),Vector3(-25,0.75,0),Vector3(25,0.75,0),Vector3(-12,0.75,34),Vector3(12,0.75,-34)]:
 		wall(p,Vector3(2.5,1.5,1.3),accent)
@@ -82,15 +138,21 @@ func build(owner_game) -> void:
 		batch_region = "outer_cover"
 		for x in [-1.0,1.0]:
 			for z in [-1.0,1.0]:
-				for offset in [0.0,10.0,20.0]:
-					wall(Vector3(x*(66.0+offset),0.75,z*18.0),Vector3(3.0,1.5,1.8),accent)
-					wall(Vector3(x*18.0,0.75,z*(66.0+offset)),Vector3(1.8,1.5,3.0),accent)
-		# Flat arterial corridors reserve space for future drivable vehicles.
+				wall(Vector3(x*53,0.75,z*10),Vector3(3.0,1.5,1.8),accent)
+				wall(Vector3(x*10,0.75,z*53),Vector3(1.8,1.5,3.0),accent)
+		# Main avenues follow the outer columns and rows of the tactical grid.
 		var road: StandardMaterial3D = game.mat("39494e")
-		for x in [-58.0,58.0]:
-			slab(Vector3(x,0.018,0),Vector3(7,0.014,244),road)
-		for z in [-58.0,58.0]:
-			slab(Vector3(0,0.020,z),Vector3(244,0.014,7),road)
+		var road_length := half_extent*2.0-8.0
+		for offset in [-Layout.AVENUE,Layout.AVENUE]:
+			slab(Vector3(offset,0.018,0),Vector3(Layout.AVENUE_WIDTH,0.014,road_length),road)
+			slab(Vector3(0,0.020,offset),Vector3(road_length,0.014,Layout.AVENUE_WIDTH),road)
+		build_corner_yards(road)
+		build_landmark_streets(finishes,road)
+		build_terrain_crossings(finishes)
+		var pass_terrain := HelixPass.new()
+		pass_terrain.name = "Paso_Helix"
+		add_child(pass_terrain)
+		pass_terrain.build()
 	flush_block_batches()
 	decor = Art.new()
 	add_child(decor)
@@ -106,11 +168,22 @@ func build(owner_game) -> void:
 			lights.append(decor.piece(center+Vector3(side*2.15,2.55,-5.06),Vector3(0.15,1.0,0.06)))
 			lights.append(decor.piece(center+Vector3(side*2.15,2.55,5.06),Vector3(0.15,1.0,0.06)))
 			details.append(decor.piece(center+Vector3(side*5.1,3.92,0),Vector3(0.18,0.12,10.4)))
-		details.append(decor.piece(center+Vector3(0,4.1,0),Vector3(3.2,0.38,2.4)))
+		var overhead := Vector3(3.2,0.38,2.4)
+		if expanded:
+			match sector_name(center):
+				"NEXUS": overhead = Vector3(2.5,.28,4.2)
+				"FORGE": overhead = Vector3(4.5,.56,1.5)
+				"HARBOR": overhead = Vector3(2.0,.30,3.7)
+		details.append(decor.piece(center+Vector3(0,3.96+overhead.y*.5 if expanded else 4.1,0),overhead))
 	# Thin decorative facade and ceiling features; keep all doorways unobstructed.
 	for center in building_centers:
 		for side in [-1.0,1.0]:
 			for z in [-3.0,0.0,3.0]:
+				var in_door := false
+				for entry in secondary_entrances:
+					if entry.center==center and is_equal_approx(entry.side,side) and absf(entry.gate_z-z)<1.4:
+						in_door = true
+				if in_door: continue
 				strips.append(decor.piece(center+Vector3(side*5.19,2.0,z),Vector3(0.05,1.9,0.16)))
 			strips.append(decor.piece(center+Vector3(side*5.19,3.15,0),Vector3(0.05,0.18,9.8)))
 			lights.append(decor.piece(center+Vector3(side*2.6,3.53,0),Vector3(0.15,0.04,7.4)))
@@ -128,6 +201,108 @@ func build(owner_game) -> void:
 	decor.batch("b67c47",details)
 	build_grid()
 
+# Keep the avenue open. Its shoulder connects to the inner gate, while
+# a second paved apron gives access around the perimeter-facing gate.
+func build_corner_yards(road: Material) -> void:
+	var container := Node3D.new()
+	container.name = "FrontierCornerYards"
+	add_child(container)
+	var centers := [Vector3(-54,0,-54),Vector3(54,0,-54),Vector3(-54,0,54),Vector3(54,0,54)]
+	var stripe := game.mat("aeb9b9") as StandardMaterial3D
+	for index in range(centers.size()):
+		var center: Vector3 = centers[index]
+		var yard := CornerYard.new()
+		yard.name = Layout.sector_label(center)+"_Yard"
+		yard.position = center
+		container.add_child(yard)
+		yard.build_yard(index)
+		obstacles.append_array(yard.bounds)
+		corner_yards.append({"center":center,"label":CornerYard.LABELS[index],"color":Color(CornerYard.COLORS[index])})
+		var side := signf(center.x)
+		var z_side := signf(center.z)
+		slab(center+Vector3(side*11.3,0.024,0),Vector3(7.0,0.014,4.0),road)
+		slab(center+Vector3(side*13.8,0.025,-z_side*5.5),Vector3(3.9,0.014,11.0),road)
+		slab(center+Vector3(side*6.9,0.026,-z_side*9.2),Vector3(17.5,0.014,2.2),road)
+		for x in [-1.0,1.0]:
+			for z in [-1.0,1.0]:
+				slab(center+Vector3(x*8.59,0.038,z*1.32),Vector3(0.88,0.008,0.09),stripe)
+
+func build_landmark_streets(finishes: Dictionary, pavement: Material) -> void:
+	var paint := game.mat("c8b88d") as StandardMaterial3D
+	var landmarks := Node3D.new()
+	landmarks.name = "FrontierLandmarks"
+	add_child(landmarks)
+	for index in range(4):
+		var center := building_centers[index]
+		var district := sector_name(center)
+		var finish: Array = finishes[district]
+		var trim: StandardMaterial3D = finish[2]
+		var landmark := Landmark.new()
+		landmark.name = district
+		landmark.position = center
+		landmarks.add_child(landmark)
+		landmark.build(district,trim.albedo_color)
+		batch_region = "approach_"+district
+		var direction := signf(center.z)
+		var arterial := (Layout.AVENUE-Layout.AVENUE_WIDTH*0.5)*direction
+		var door := center.z+5.3*direction
+		var length := absf(arterial-door)
+		var middle := (arterial+door)*0.5
+		slab(Vector3(center.x,0.023,middle),Vector3(6.0,0.010,length),pavement)
+		for side in [-1.0,1.0]:
+			var edge: float = center.x+side*2.83
+			static_block(Vector3(edge,0.033,middle),Vector3(0.12,0.006,length),paint,false)
+			var pocket := Vector3(center.x+side*4.4,0.50,center.z+direction*(8.5+side*1.5))
+			wall(pocket,Vector3(1.38,1.0,1.90),finish[0])
+			static_block(pocket+Vector3(0,0.49,0),Vector3(1.38,0.08,1.90),trim,false)
+		for stripe in range(-2,3):
+			static_block(Vector3(center.x+stripe,0.033,arterial-direction*1.7),Vector3(0.55,0.006,1.6),paint,false)
+
+func build_terrain_crossings(finishes: Dictionary) -> void:
+	var crossing_centers := [Vector3(-27,0,-11),Vector3(27,0,-11),Vector3(-27,0,11),Vector3(27,0,11)]
+	for center: Vector3 in crossing_centers:
+		var district := sector_name(center)
+		var crossing := TerrainCrossing.new()
+		crossing.name = district+"_Crossing"
+		crossing.position = center
+		add_child(crossing)
+		crossing.build(district)
+		terrain_crossings.append(crossing)
+		var finish: Array = finishes[district]
+		batch_region = "terrain_"+district
+		for side in [-1.0,1.0]:
+			var spot := center+Vector3(side*7.0,0,side*3.7)
+			var width := 2.5 if district in ["HELIX","FORGE"] else 1.6
+			var depth := 1.15 if district in ["HELIX","FORGE"] else 1.85
+			var base := crossing.height_at(spot)
+			var top := base+1.19
+			for x in [-0.5,0.5]:
+				for z in [-0.5,0.5]:
+					base = minf(base,crossing.height_at(spot+Vector3(width*x,0,depth*z)))
+			base -= 0.12
+			var height := top-base
+			wall(spot+Vector3.UP*(base+height*0.5),Vector3(width,height,depth),finish[0])
+			static_block(spot+Vector3.UP*top,Vector3(width,0.08,depth),finish[2],false)
+
+func terrain_height_at(point: Vector3) -> float:
+	for crossing in terrain_crossings:
+		var height := crossing.height_at(point)
+		if height>0.0:
+			return height
+	return 0.0
+
+func district_finishes(wall: StandardMaterial3D,roof: StandardMaterial3D,trim: StandardMaterial3D) -> Dictionary:
+	var result := {}
+	for district in DISTRICT_FINISHES:
+		var materials: Array[StandardMaterial3D] = []
+		var palette: Array = DISTRICT_FINISHES[district]
+		for base: StandardMaterial3D in [wall,roof,trim]:
+			var material := base.duplicate() as StandardMaterial3D
+			material.albedo_color = Color(palette[materials.size()])
+			materials.append(material)
+		result[district] = materials
+	return result
+
 func slab(pos: Vector3, dimensions: Vector3, material: Material) -> void:
 	var mesh := BoxMesh.new()
 	mesh.size = dimensions
@@ -142,30 +317,64 @@ func wall(pos: Vector3, dimensions: Vector3, material: Material) -> void:
 	static_block(pos,dimensions,material)
 	obstacles.append(Rect2(Vector2(pos.x-dimensions.x*0.5,pos.z-dimensions.z*0.5),Vector2(dimensions.x,dimensions.z)))
 
-func building(center: Vector3, material: Material, roof: Material, accent: Material) -> void:
+func building(center: Vector3, material: Material, roof: Material, accent: Material, gate_side := 0.0, gate_z := 0.0) -> void:
 	buildings.append(Rect2(Vector2(center.x-5.0,center.z-5.0),Vector2(10,10)))
 	# Both north and south entrances remain open; roof clearance is 3.55 m.
 	for side in [-1.0,1.0]:
-		wall(center+Vector3(side*5.0,1.8,0),Vector3(0.35,3.6,10.35),material)
+		if is_equal_approx(side,gate_side):
+			for limits in [Vector2(-5.175,gate_z-1.35),Vector2(gate_z+1.35,5.175)]:
+				wall(center+Vector3(side*5.0,1.8,(limits.x+limits.y)*0.5),Vector3(0.35,3.6,limits.y-limits.x),material)
+			static_block(center+Vector3(side*5.0,3.17,gate_z),Vector3(0.35,0.86,2.70),material)
+		else:
+			wall(center+Vector3(side*5.0,1.8,0),Vector3(0.35,3.6,10.35),material)
 		for x in [-3.65,3.65]:
 			wall(center+Vector3(x,1.8,side*5.0),Vector3(2.7,3.6,0.35),material)
 		static_block(center+Vector3(0,3.35,side*5.0),Vector3(4.6,0.5,0.35),accent)
 	static_block(center+Vector3(0,3.75,0),Vector3(10.6,0.4,10.6),roof)
 
+func stage_annex(center: Vector3, district: String, variant: int, side: float, gate_z: float, color: Color) -> void:
+	var interior := AnnexInterior.new()
+	interior.name = district+"_Annex_"+str(variant+1)
+	interior.position = center
+	add_child(interior)
+	interior.build_annex(district,variant,side,gate_z,color)
+	var avenue := signf(center.x)*Layout.AVENUE
+	var gate := center+Vector3(side*5.0,0,gate_z)
+	var edge := avenue-signf(avenue-gate.x)*Layout.AVENUE_WIDTH*0.5
+	var apron_length := absf(edge-gate.x)
+	var pavement := game.mat("465560") as StandardMaterial3D
+	slab(Vector3((edge+gate.x+side*0.08)*0.5,0.025,gate.z),Vector3(apron_length-0.08,0.01,2.55),pavement)
+	secondary_entrances.append({"center":center,"district":district,"name":AnnexInterior.TITLES[district][variant],
+		"side":side,"gate_z":gate_z,"gate":gate,"approach":Vector3(avenue,0,gate.z),"node":interior})
+
+func furnish_building(center: Vector3, furniture: Array, material: Material, accent: Material) -> void:
+	for piece: Array in furniture:
+		var offset: Vector2 = piece[0]
+		var size: Vector3 = piece[1]
+		var position := center+Vector3(offset.x,size.y*0.5,offset.y)
+		wall(position,size,material)
+		# A thin colored edge makes the cover legible under Android's unshaded materials.
+		var cap_height := 0.10
+		static_block(position+Vector3(0,size.y*0.5,0),Vector3(size.x,cap_height,size.z),accent,false)
+
 # Group only identical BoxMesh dimensions/materials in the same area.
 # Physics bodies retain their original dimensions, positions and layer/mask.
-func static_block(pos: Vector3, dimensions: Vector3, material: Material) -> void:
+func static_block(pos: Vector3, dimensions: Vector3, material: Material, collides: bool = true) -> void:
 	if not batch_enabled:
-		game.block(pos,dimensions,material)
+		if collides:
+			game.block(pos,dimensions,material)
+		else:
+			slab(pos,dimensions,material)
 		return
-	var body := StaticBody3D.new()
-	body.position = pos
-	game.add_child(body)
-	var collision := CollisionShape3D.new()
-	var shape := BoxShape3D.new()
-	shape.size = dimensions
-	collision.shape = shape
-	body.add_child(collision)
+	if collides:
+		var body := StaticBody3D.new()
+		body.position = pos
+		game.add_child(body)
+		var collision := CollisionShape3D.new()
+		var shape := BoxShape3D.new()
+		shape.size = dimensions
+		collision.shape = shape
+		body.add_child(collision)
 	var key := "%s|%s|%s" % [batch_region,str(dimensions),str(material.get_instance_id())]
 	if not block_batches.has(key):
 		block_batches[key] = {"size":dimensions,"material":material,"positions":[]}
@@ -208,14 +417,17 @@ func build_grid() -> void:
 	grid.region = Rect2i(0,0,cells,cells)
 	grid.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
 	grid.update()
-	for x in range(cells):
-		for z in range(cells):
-			var id := Vector2i(x,z)
-			var center := cell_center(id)
-			for rect in obstacles:
-				if rect.grow(0.75).has_point(Vector2(center.x,center.z)):
+	# Check cells within each obstacle's bounds instead of scanning the whole map.
+	for rect in obstacles:
+		var expanded_bounds := rect.grow(0.75)
+		var first := cell_at(Vector3(expanded_bounds.position.x,0,expanded_bounds.position.y))
+		var last := cell_at(Vector3(expanded_bounds.end.x,0,expanded_bounds.end.y))
+		for x in range(first.x,last.x+1):
+			for z in range(first.y,last.y+1):
+				var id := Vector2i(x,z)
+				var center := cell_center(id)
+				if expanded_bounds.has_point(Vector2(center.x,center.z)):
 					grid.set_point_solid(id,true)
-					break
 	routes_ready = true
 
 func nearest_open(id: Vector2i) -> Vector2i:
@@ -238,7 +450,9 @@ func route(start_pos: Vector3, end_pos: Vector3) -> PackedVector3Array:
 	if grid.is_point_solid(start) or grid.is_point_solid(goal):
 		return result
 	for id in grid.get_id_path(start,goal):
-		result.append(cell_center(id))
+		var point := cell_center(id)
+		point.y = terrain_height_at(point)
+		result.append(point)
 	return result
 
 func sector_name(pos: Vector3) -> String:
@@ -247,6 +461,13 @@ func sector_name(pos: Vector3) -> String:
 		if rect.has_point(Vector2(pos.x,pos.z)):
 			return sector["name"]
 	return "PERIMETRO"
+
+func nearby_location_name(point: Vector3) -> String:
+	for yard in corner_yards:
+		var center: Vector3 = yard.center
+		if absf(point.x-center.x)<=CornerYard.WIDTH*0.5 and absf(point.z-center.z)<=CornerYard.DEPTH*0.5:
+			return str(yard.label)
+	return sector_name(point)
 
 func loot_positions(seed_value: int) -> Array[Vector3]:
 	# Three guaranteed starter supplies; remaining six use unique seeded sites.
@@ -299,7 +520,7 @@ func arsenal_sites(seed_value: int, reserved: Array[Vector3]) -> Array[Vector3]:
 				var cell := Vector2i(x,z)
 				var point := cell_center(cell)
 				if not bounds.grow(-6.0).has_point(Vector2(point.x,point.z)) or grid.is_point_solid(cell): continue
-				if expanded and Vector2(point.x,point.z).length()>106.0: continue
+				if expanded and Vector2(point.x,point.z).length()>Layout.START_RADIUS-5.0: continue
 				var blocked := false
 				for building in buildings:
 					if building.grow(2.0).has_point(Vector2(point.x,point.z)): blocked = true
@@ -330,7 +551,7 @@ func utility_sites(seed_value: int, reserved: Array[Vector3]) -> Array[Vector3]:
 				var cell := Vector2i(x,z)
 				var point := cell_center(cell)
 				if not bounds.grow(-4.0).has_point(Vector2(point.x,point.z)) or grid.is_point_solid(cell): continue
-				if Vector2(point.x,point.z).length()>(100.0 if expanded else 48.0): continue
+				if Vector2(point.x,point.z).length()>(Layout.START_RADIUS-9.0 if expanded else 48.0): continue
 				var blocked := false
 				for area in buildings:
 					if area.grow(2.0).has_point(Vector2(point.x,point.z)): blocked = true
@@ -345,12 +566,17 @@ func expansion_loot(seed_value: int, reserved: Array[Vector3]) -> Array[Vector3]
 	if not expanded: return result
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value+7930
-	for original in outer_sites:
+	for index in range(outer_sites.size()):
+		var original: Vector3 = outer_sites[index]
+		if index%3==1:
+			# One visible, reachable reward in each named yard, on its through-lane.
+			result.append(original)
+			continue
 		var chosen: Vector3 = original
 		# Try several small deterministic variations, keeping all items reachable.
 		for attempt in range(20):
 			var candidate := original+Vector3(rng.randi_range(-2,2)*2,0,rng.randi_range(-2,2)*2)
-			if grid.is_point_solid(cell_at(candidate)) or Vector2(candidate.x,candidate.z).length()>110.0: continue
+			if grid.is_point_solid(cell_at(candidate)) or Vector2(candidate.x,candidate.z).length()>Layout.START_RADIUS-2.0: continue
 			var valid := true
 			for p in reserved+result:
 				if p.distance_to(candidate)<4.0: valid = false

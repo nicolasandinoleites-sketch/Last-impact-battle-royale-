@@ -81,7 +81,8 @@ func launch(d: Dictionary, plane_position: Vector3) -> void:
  f.position = plane_position+Vector3(-6,-2.58,offset)
  f.position.x = clampf(f.position.x,-f.edge,f.edge)
  if game.frontier.expanded:
-  var goal := Vector3(clampf(f.position.x+24.0,-100.0,100.0),0,offset*24.0)
+  var drop_limit: float = f.edge-8.0
+  var goal := Vector3(clampf(f.position.x+20.0,-drop_limit,drop_limit),0,offset*24.0)
   var cell: Vector2i = game.frontier.nearest_open(game.frontier.cell_at(goal))
   d.goal = game.frontier.cell_center(cell)
  f.velocity = Vector3(9,-4,offset*2.0)
