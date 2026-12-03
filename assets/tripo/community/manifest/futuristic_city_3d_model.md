@@ -1,6 +1,6 @@
 # Asset intake — futuristic city 3D model
 
-Status: **received for evaluation; not approved for runtime integration**.
+Status: **reuse license confirmed by the project owner; technical evaluation pending**.
 
 ## Source handoff
 
@@ -9,7 +9,9 @@ Status: **received for evaluation; not approved for runtime integration**.
 - SHA-256: `1c85c1f12f743efada845dc60c93d41319ae61ffbba7e36a3c9f52fe2fe753fc`
 - File size: 36,756,280 bytes (about 35.1 MiB)
 - glTF: 2.0; exporter metadata reports gltfpack 1.2
-- Reuse license / creator / Tripo project URL: **not supplied yet; must be confirmed before redistribution or committing the binary to the repository**
+- Reuse license: **confirmed by the project owner in conversation on 2026-12-03**.
+- Creator / Tripo project URL: not supplied in the handoff; record attribution if available.
+- Permission status records the owner's confirmation; it is not an independent legal review.
 
 The original binary is not copied into this repository by this manifest commit. Keep the uploaded original unchanged as the source handoff.
 
@@ -44,11 +46,11 @@ Blocking issues:
 2. No independent building interiors or traversable entrances are confirmed by the GLB structure. Do not advertise interiors as playable until tested.
 3. Approximately 4.9 M triangles and three 4K textures are too heavy to accept unchanged for the Android target.
 4. The export needs mobile LODs/HLOD, simplified collision, reduced texture variants, and draw-call/memory profiling in Godot 4.6 GL Compatibility.
-5. Creator attribution and reuse permission must be recorded before repository redistribution.
+5. Reuse permission is confirmed by the project owner. Creator attribution / Tripo project URL remains useful provenance metadata, but is not being treated as a blocker to technical processing.
 
 ## Processing plan
 
-1. Preserve the original source unchanged under `assets/tripo/community/source/` after license confirmation.
+1. Preserve the original source unchanged under `assets/tripo/community/source/`; reuse permission has been confirmed by the project owner.
 2. Open in Blender or another GLB-capable DCC and inspect disconnected components, normals, UVs, transforms, and hidden geometry.
 3. Partition the city by spatial district/building clusters; retain a separate low-cost skyline shell for distant views.
 4. Create gameplay collision only for intended walkable surfaces and blockers; do not use the render mesh as collision.
