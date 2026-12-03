@@ -54,6 +54,12 @@ func run() -> void:
  game.reset_round()
  assert(game.weapon_id=="IGNIS" and game.owned_weapons.size()==1 and game.ammo==30 and game.reserve==120)
  assert(game.pickups.size()==31 and game.pickups[9].active)
+ # Regression: a fully blocked map must return no optional sites, never crash or emit INF.
+ for x in range(game.frontier.cells):
+  for z in range(game.frontier.cells):
+   game.frontier.grid.set_point_solid(Vector2i(x,z),true)
+ assert(game.frontier.arsenal_sites(7300,[])==[])
+ assert(game.frontier.utility_sites(7300,[])==[])
  print("R0789 ARSENAL PASS | 4 weapon types, 2 carry slots, 3 ammo families plus energy, 50 seeds, pickup, swap, cap, reset")
  game.queue_free()
  await process_frame
