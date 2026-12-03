@@ -245,12 +245,17 @@ func verify_sector_batches(game) -> void:
  var sectors := {}
  var groups := 0
  for child in game.frontier.get_children():
-  if child is MultiMeshInstance3D and child.has_meta("frontier_sector"):
+  if child.has_meta("frontier_sector"):
    var sector := str(child.get_meta("frontier_sector"))
    assert(sector in ["A1","A2","A3","A4","B1","B2","B3","B4",
     "C1","C2","C3","C4","D1","D2","D3","D4"],"invalid batch sector "+sector)
-   assert(child.multimesh!=null and child.multimesh.instance_count>0,child.name)
-   var bounds: AABB = child.multimesh.get_aabb()
+   var bounds: AABB
+   if child is MultiMeshInstance3D:
+    assert(child.multimesh!=null and child.multimesh.instance_count>0,child.name)
+    bounds = child.multimesh.get_aabb()
+   else:
+    assert(child is MeshInstance3D and child.mesh!=null,child.name)
+    bounds = child.mesh.get_aabb()
    assert(bounds.size.x<=70.0 and bounds.size.z<=70.0,
     "batch spans beyond a tactical sector: "+child.name+" "+str(bounds.size))
    sectors[sector] = true
@@ -260,4 +265,4 @@ func verify_sector_batches(game) -> void:
  for sector in expected:
   assert(sectors.has(sector),"missing sector batch "+sector)
  assert(groups==game.frontier.batch_draw_groups and groups>0)
- print("FRONTIER SECTOR BATCHES PASS | ",groups," MultiMesh groups bounded to 16 tactical sectors")
+ print("FRONTIER SECTOR BATCHES PASS | ",groups," visual groups bounded to 12 building sectors")
