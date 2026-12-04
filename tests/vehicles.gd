@@ -56,6 +56,22 @@ func run() -> void:
  assert(fleet.mounted==null and bike.hp==100 and rover.hp==180 and bike.global_position.distance_to(bike.spawn_point)<0.01)
  assert(game.deployment_active())
 
+ # Empty/invalid imported scenes must never hide the procedural vehicle fallback.
+ var empty_root := Node3D.new()
+ var empty_scene := PackedScene.new()
+ assert(empty_scene.pack(empty_root) == OK)
+ empty_root.free()
+ var vehicle_script = load("res://scripts/frontier_vehicle.gd")
+ var invalid_vehicle = vehicle_script.new()
+ invalid_vehicle.model_id = "VELOCITY"
+ invalid_vehicle.velocity_glb = empty_scene
+ root.add_child(invalid_vehicle)
+ await physics_frame
+ assert(invalid_vehicle.get_node_or_null("Visual/ImportedGLBVisual") == null)
+ assert(invalid_vehicle.get_node("Visual/ProceduralFallback").visible)
+ invalid_vehicle.queue_free()
+ await process_frame
+
  # Exercise the optional imported-GLB visual path without requiring a source asset.
  # The packed scene stands in for a valid imported GLB scene root.
  var imported_root := Node3D.new()
@@ -66,7 +82,6 @@ func run() -> void:
  var packed_visual := PackedScene.new()
  assert(packed_visual.pack(imported_root) == OK)
  imported_root.free()
- var vehicle_script = load("res://scripts/frontier_vehicle.gd")
  var glb_vehicle = vehicle_script.new()
  glb_vehicle.model_id = "VELOCITY"
  glb_vehicle.velocity_glb = packed_visual
