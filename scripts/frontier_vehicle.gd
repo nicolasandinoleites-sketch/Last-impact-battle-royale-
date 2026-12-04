@@ -46,16 +46,16 @@ func box(size: Vector3, offset: Vector3, mat: Material) -> MeshInstance3D:
  return part(mesh,offset,mat)
 
 func scene_has_renderable_mesh(node: Node) -> bool:
-	if node is MeshInstance3D:
-		var instance := node as MeshInstance3D
-		if instance.mesh != null and instance.mesh.get_surface_count() > 0:
-			var bounds := instance.mesh.get_aabb()
-			if bounds.size.is_finite() and bounds.size.length() > 0.01:
-				return true
-	for child in node.get_children():
-		if scene_has_renderable_mesh(child):
-			return true
-	return false
+    if node is MeshInstance3D:
+        var instance: MeshInstance3D = node as MeshInstance3D
+        if instance.mesh != null and instance.mesh.get_surface_count() > 0:
+            var bounds: AABB = instance.mesh.get_aabb()
+            if bounds.size.is_finite() and bounds.size.length() > 0.01:
+                return true
+    for child in node.get_children():
+        if scene_has_renderable_mesh(child):
+            return true
+    return false
 
 func _ready() -> void:
  spawn_point = position
