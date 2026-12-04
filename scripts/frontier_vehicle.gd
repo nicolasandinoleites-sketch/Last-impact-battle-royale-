@@ -45,6 +45,18 @@ func box(size: Vector3, offset: Vector3, mat: Material) -> MeshInstance3D:
  mesh.size = size
  return part(mesh,offset,mat)
 
+func scene_has_renderable_mesh(node: Node) -> bool:
+	if node is MeshInstance3D:
+		var instance := node as MeshInstance3D
+		if instance.mesh != null and instance.mesh.get_surface_count() > 0:
+			var bounds := instance.mesh.get_aabb()
+			if bounds.size.is_finite() and bounds.size.length() > 0.01:
+				return true
+	for child in node.get_children():
+		if scene_has_renderable_mesh(child):
+			return true
+	return false
+
 func _ready() -> void:
  spawn_point = position
  var bike := model_id=="VELOCITY"
@@ -110,7 +122,7 @@ func _ready() -> void:
  var selected_scene := velocity_glb if bike else bastion_glb
  if selected_scene != null:
   var candidate := selected_scene.instantiate()
-  if candidate is Node3D:
+  if candidate is Node3D and scene_has_renderable_mesh(candidate):
    imported_visual = candidate as Node3D
    imported_visual.name = "ImportedGLBVisual"
    imported_visual.scale = velocity_glb_scale if bike else bastion_glb_scale
@@ -118,7 +130,7 @@ func _ready() -> void:
    visual.add_child(imported_visual)
    prototype_visual.hide()
   else:
-   push_warning("Vehicle GLB scene root must inherit Node3D; keeping procedural fallback.")
+   push_warning("Vehicle GLB must have a Node3D root and at least one renderable mesh with non-zero bounds; keeping procedural fallback.")
    if candidate != null:
     candidate.free()
  reset_vehicle()
