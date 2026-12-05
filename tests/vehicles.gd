@@ -79,6 +79,7 @@ func run() -> void:
  var imported_mesh := MeshInstance3D.new()
  imported_mesh.mesh = BoxMesh.new()
  imported_root.add_child(imported_mesh)
+ imported_mesh.owner = imported_root
  var packed_visual := PackedScene.new()
  assert(packed_visual.pack(imported_root) == OK)
  imported_root.free()
