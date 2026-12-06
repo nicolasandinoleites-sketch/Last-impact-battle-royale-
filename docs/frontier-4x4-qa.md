@@ -62,3 +62,18 @@ El código fuente de la rama `recovery/frontier-central-qa` usa ahora 256 × 256
 - La regresión valida la estructura ampliada de 256 × 256 m y 4 × 4 sectores; la exportación Android se genera desde el mismo commit. El artefacto es debug/QA, no release.
 - Pendiente externo: instalación, estabilidad, consumo de memoria, temperatura y FPS medidos en HONOR X5 Plus. La CI no sustituye el perfilado físico.
 - Pendiente de contenido: el GLB de ciudad continúa bloqueado por su exportación/buffers; no se ha integrado ni se han reemplazado RAZE o IGNIS X1.
+
+
+## Actualización 2026-12-05 — recuperación de CI y APK Android QA
+
+- Commit probado: `ed4788049cbb798e02a7822c8ca532be8fe3b408` en `recovery/frontier-central-qa`.
+- Regresión FRONTIER: [run 47557609395](https://github.com/nicolasandinoleites-sketch/Last-impact-battle-royale-/actions/runs/47557609395), **success**. Godot 4.6 importó el proyecto y ejecutó la batería completa; pasó `FRONTIER SECTOR BATCHES`, `R0793 EXPANDED`, `R0794 VEHICLES`, lobby, despliegue, clases, arsenal, combate, tácticas, controles táctiles y animaciones.
+- Android QA: [run 47557609414](https://github.com/nicolasandinoleites-sketch/Last-impact-battle-royale-/actions/runs/47557609414), **success**. Reimportó el proyecto, repitió las pruebas FRONTIER y exportó/finalizó el APK firmado.
+- Artefacto Android: [LastImpact_Frontier_Android_QA](https://github.com/nicolasandinoleites-sketch/Last-impact-battle-royale-/actions/runs/47557609414/artifacts/15947944464), ZIP de 72,590,867 bytes. Incluye APK QA y archivos auxiliares de exportación.
+- Paquete: `com.lastimpact.frontier4x4.qa`; versionName `0.8.1.0`; versionCode `82`; target SDK 35.
+- ABI comprobadas dentro del APK: `arm64-v8a` y `armeabi-v7a`. Firma debug verificada con APK Signature Scheme V2 y V3. No es una firma de distribución.
+- Artefacto de código fuente de la misma regresión: [LastImpact_Frontier_Recovery_Source](https://github.com/nicolasandinoleites-sketch/Last-impact-battle-royale-/actions/runs/47557609395/artifacts/15948437530).
+- La advertencia de GLB que aparece en `tests/vehicles.gd` es la fixture negativa que verifica que una escena vacía se rechaza y que el fallback procedural permanece visible; la prueba termina con `R0794 VEHICLES PASS`. No acredita la importación de modelos finales.
+- Los artefactos de Actions indican expiración el 2027-03-05. Descárgalos antes de esa fecha si necesitas conservarlos.
+- **Pendiente de dispositivo:** instalar y medir FPS, frame time, RAM, temperatura y estabilidad en HONOR X5 Plus. La CI confirma exportación y ABIs, no funcionamiento físico.
+- **Pendiente de contenido:** ciudad futurista e interiores todavía no están integrados. El GLB de ciudad sigue bloqueado por su dependencia de `EXT_meshopt_compression` y su estructura monolítica; los GLB finales de vehículos tampoco han sido aceptados. No se modificaron `main`, RAZE ni IGNIS X1.
