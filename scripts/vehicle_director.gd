@@ -6,11 +6,13 @@ var vehicles: Array[CharacterBody3D] = []
 var mounted: CharacterBody3D
 var saved_mask := 1
 
-func configure(owner_game) -> void:
+func configure(owner_game, velocity_scene: PackedScene = null, bastion_scene: PackedScene = null) -> void:
  game = owner_game
  for data in [["VELOCITY",Vector3(Layout.AVENUE,0.02,12)],["BASTION",Vector3(-Layout.AVENUE,0.02,-12)]]:
   var vehicle := Vehicle.new()
   vehicle.model_id = data[0]
+  vehicle.velocity_glb = velocity_scene
+  vehicle.bastion_glb = bastion_scene
   vehicle.position = data[1]
   add_child(vehicle)
   vehicles.append(vehicle)
