@@ -123,6 +123,19 @@ func run() -> void:
  glb_vehicle.queue_free()
  await process_frame
 
+ # Verify the actual fleet configuration forwards the exported GLB scenes to both spawned vehicles.
+ var director_script = load("res://scripts/vehicle_director.gd")
+ var director = director_script.new()
+ director.configure(game,packed_visual,packed_visual)
+ root.add_child(director)
+ await physics_frame
+ assert(director.vehicles.size()==2)
+ for configured_vehicle in director.vehicles:
+  assert(configured_vehicle.get_node_or_null("Visual/ImportedGLBVisual") != null)
+  assert(not configured_vehicle.get_node("Visual/ProceduralFallback").visible)
+ director.queue_free()
+ await process_frame
+
  print("R0794 VEHICLES PASS | mounts, acceleration, wall collision, brake, exit, destruction, reset")
  game.deployment.finish()
  game.queue_free()
