@@ -5,6 +5,8 @@ const HudScript = preload("res://scripts/hud.gd")
 var player
 @export var survival_mode := false
 @export var experimental_deployment := false
+@export var velocity_vehicle_glb: PackedScene
+@export var bastion_vehicle_glb: PackedScene
 const Deployment = preload("res://scripts/frontier_deployment.gd")
 var deployment: Node3D
 const RivalDeployment = preload("res://scripts/rival_deployment.gd")
@@ -121,7 +123,7 @@ func _ready() -> void:
 				preload("res://scripts/operator_appearance.gd").apply(player.raze,ability.class_id)
 			vehicles = Vehicles.new()
 			add_child(vehicles)
-			vehicles.configure(self)
+			vehicles.configure(self,velocity_vehicle_glb,bastion_vehicle_glb)
 	for p in [Vector3(0,0,-4),Vector3(-8,0,-8),Vector3(9,0,-13),Vector3(-15,0,-20),Vector3(14,0,7),Vector3(-18,0,7)]:
 		var target
 		if survival_mode:
