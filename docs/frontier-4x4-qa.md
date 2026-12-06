@@ -104,3 +104,15 @@ El código fuente de la rama `recovery/frontier-central-qa` usa ahora 256 × 256
 - Paquete comprobado: `com.lastimpact.frontier4x4.qa`, versionName `0.8.1.0`, versionCode `82`, target SDK 35. Firma V2/V3 correcta; se verificó la presencia de las bibliotecas ARM64 y ARMv7.
 - **Pendiente de dispositivo:** instalación, arranque, estabilidad, FPS/frame time, RAM, temperatura y controles táctiles en HONOR X5 Plus. CI solo certifica importación, regresiones y exportación.
 - **Pendiente de contenido:** la ciudad GLB y los interiores transitables siguen bloqueados por la fuente/exportación; faltan los GLB finales de VELOCITY y BASTION. No se modificaron `main`, RAZE ni IGNIS X1.
+
+
+## Anexo de reproducibilidad — 2026-12-06
+
+Artefactos de la misma revisión `d3e921f9e84d650176f1ff93a46932a3f746791d`:
+
+- Fuente de recuperación: [LastImpact_Frontier_Recovery_Source](https://github.com/nicolasandinoleites-sketch/Last-impact-battle-royale-/actions/runs/47678558823/artifacts/15999498218), ZIP de 31,860,948 bytes; SHA-256 `09327b71e40af9ce1a949be3a23679d2c7af32e249736d496c85d536d6770e5a`.
+- Logs de regresión: [LastImpact_Frontier_Recovery_Logs](https://github.com/nicolasandinoleites-sketch/Last-impact-battle-royale-/actions/runs/47678558823/artifacts/15999768446), ZIP de 10,758 bytes; SHA-256 `2fe361313692b6f9fd0201932e22af7d2bcf84946d230f02dc6047d341820850`.
+- APK QA: [LastImpact_Frontier_Android_QA](https://github.com/nicolasandinoleites-sketch/Last-impact-battle-royale-/actions/runs/47678558826/artifacts/15999433394), ZIP de 72,591,339 bytes; SHA-256 `5843f5cb5206acf66c7b0f851fcb8e078aa718322cec6bc95499c9d1cec4ba04`.
+- Logs Android: [LastImpact_Frontier_Android_Logs](https://github.com/nicolasandinoleites-sketch/Last-impact-battle-royale-/actions/runs/47678558826/artifacts/15999363775), ZIP de 12,161 bytes; SHA-256 `6cf21d0c5aca68d568ebb049de680d195e12ac6c26a70e36a5dcf1d1abf4359e`.
+
+Los hashes anteriores corresponden a los ZIP descargables de GitHub Actions, no al APK interno ni a los archivos extraídos. Los dos jobs terminaron con conclusión `success`. Los avisos de deprecación de Node.js 20 pertenecen a las acciones auxiliares de GitHub Actions y no cambiaron la conclusión de las pruebas. La exportación no sustituye la prueba de instalación y ejecución en hardware real.
