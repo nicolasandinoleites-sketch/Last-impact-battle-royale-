@@ -72,6 +72,29 @@ func run() -> void:
  invalid_vehicle.queue_free()
  await process_frame
 
+ # A MeshInstance without a mesh and a zero-bounds mesh are also invalid imports.
+ for invalid_kind in ["missing_mesh","zero_bounds"]:
+  var invalid_root := Node3D.new()
+  var invalid_mesh := MeshInstance3D.new()
+  if invalid_kind=="zero_bounds":
+   var degenerate := BoxMesh.new()
+   degenerate.size = Vector3.ZERO
+   invalid_mesh.mesh = degenerate
+  invalid_root.add_child(invalid_mesh)
+  invalid_mesh.owner = invalid_root
+  var invalid_packed := PackedScene.new()
+  assert(invalid_packed.pack(invalid_root) == OK)
+  invalid_root.free()
+  var invalid_candidate = vehicle_script.new()
+  invalid_candidate.model_id = "VELOCITY"
+  invalid_candidate.velocity_glb = invalid_packed
+  root.add_child(invalid_candidate)
+  await physics_frame
+  assert(invalid_candidate.get_node_or_null("Visual/ImportedGLBVisual") == null,invalid_kind)
+  assert(invalid_candidate.get_node("Visual/ProceduralFallback").visible,invalid_kind)
+  invalid_candidate.queue_free()
+  await process_frame
+
  # Exercise the optional imported-GLB visual path without requiring a source asset.
  # The packed scene stands in for a valid imported GLB scene root.
  var imported_root := Node3D.new()
