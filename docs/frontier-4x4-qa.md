@@ -77,3 +77,18 @@ El código fuente de la rama `recovery/frontier-central-qa` usa ahora 256 × 256
 - Los artefactos de Actions indican expiración el 2027-03-05. Descárgalos antes de esa fecha si necesitas conservarlos.
 - **Pendiente de dispositivo:** instalar y medir FPS, frame time, RAM, temperatura y estabilidad en HONOR X5 Plus. La CI confirma exportación y ABIs, no funcionamiento físico.
 - **Pendiente de contenido:** ciudad futurista e interiores todavía no están integrados. El GLB de ciudad sigue bloqueado por su dependencia de `EXT_meshopt_compression` y su estructura monolítica; los GLB finales de vehículos tampoco han sido aceptados. No se modificaron `main`, RAZE ni IGNIS X1.
+
+
+## Actualización 2026-12-06 — validación reforzada de GLB y export Android
+
+- Commit probado: `f13bfc0d642d6c4337b7bc1d5b369a8f37483a38`, rama `recovery/frontier-central-qa`.
+- Regresión FRONTIER #64: [run 47678259777](https://github.com/nicolasandinoleites-sketch/Last-impact-battle-royale-/actions/runs/47678259777), **success**. La importación Godot 4.6 y la batería de regresión finalizaron correctamente.
+- Las pruebas `tests/vehicles.gd` ahora rechazan cuatro condiciones inválidas: escena vacía, MeshInstance3D sin malla, malla con bounds cero y raíz no renderizable. En todos esos casos el fallback procedural permanece visible. Una PackedScene válida con BoxMesh se acepta; el ciclo de destrucción y reinicio también pasa. Esto valida el guard de importación, no un GLB comunitario real.
+- La regresión confirmó `R0794 VEHICLES PASS`, `FRONTIER SECTOR BATCHES PASS` (84 grupos visuales en cuatro chunks de 128 m), además de terreno, patios, anexos, accesos y colisiones.
+- Android QA #32: [run 47678259760](https://github.com/nicolasandinoleites-sketch/Last-impact-battle-royale-/actions/runs/47678259760), **success**. Godot 4.6 reimportó y repitió las pruebas antes de exportar el APK.
+- Artefacto APK: [LastImpact_Frontier_Android_QA](https://github.com/nicolasandinoleites-sketch/Last-impact-battle-royale-/actions/runs/47678259760/artifacts/15998779804), 72,590,827 bytes. Artefacto auxiliar de logs: [Android Logs](https://github.com/nicolasandinoleites-sketch/Last-impact-battle-royale-/actions/runs/47678259760/artifacts/15999183042).
+- Paquete `com.lastimpact.frontier4x4.qa`, versionName `0.8.1.0`, versionCode `82`, target SDK 35. APK debug firmada; verificación V2 y V3 correcta. Se comprobaron las bibliotecas `arm64-v8a` y `armeabi-v7a`.
+- El ZIP del artefacto tiene SHA-256 `7909bb00545dfdb4264150d4674d0f2575fce22331564bc9ba02838a4101c936`. Este hash corresponde al ZIP de Actions, no al APK interno.
+- Los artefactos vencen el 2027-03-06.
+- **Pendiente de dispositivo:** instalación física, arranque, estabilidad, FPS/frame time, RAM, temperatura y controles táctiles en HONOR X5 Plus.
+- **Pendiente de contenido:** la ciudad GLB sigue bloqueada por la estructura de buffers y la dependencia requerida de meshopt; los GLB finales de vehículos/edificios no están aceptados ni integrados. Se necesita un nuevo export GLB estándar de Tripo y las fuentes de edificios transitables. No se modificaron `main`, RAZE ni IGNIS X1.
